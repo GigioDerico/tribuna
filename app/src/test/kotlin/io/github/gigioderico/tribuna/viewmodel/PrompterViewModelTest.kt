@@ -118,6 +118,70 @@ class PrompterViewModelTest {
     }
 
     @Test
+    fun distantRecognitionKeepsCursorAndReadingPhase() {
+        viewModel.setText(roteiroDeRetomada)
+        viewModel.startReading()
+        fakeEngine.hearFinal(listOf("ouvir", "bem", "é", "uma"))
+
+        val cursor = viewModel.uiState.value.cursor
+        assertEquals(3, cursor)
+        fakeEngine.hearFinal(List(4) { "[unk]" })
+
+        repeat(2) {
+            fakeEngine.hearFinal(listOf("que", "realmente", "queria", "dizer"))
+            assertEquals(cursor, viewModel.uiState.value.cursor)
+            assertEquals(ReadingPhase.Reading, viewModel.uiState.value.phase)
+        }
+    }
+
+    @Test
+    fun distantRecognitionStartingWithCommonWordsKeepsCursor() {
+        viewModel.setText(roteiroDeRetomada)
+        viewModel.startReading()
+        fakeEngine.hearFinal(listOf("ouvir", "bem", "é", "uma", "habilidade", "que", "quase", "ninguém", "pratica", "de", "propósito"))
+        fakeEngine.hearFinal(listOf("a", "maioria", "de", "nós"))
+        val cursor = viewModel.uiState.value.cursor
+        assertEquals(14, cursor)
+
+        fakeEngine.hearFinal(listOf("o", "que", "realmente", "queria", "dizer"))
+
+        assertEquals(cursor, viewModel.uiState.value.cursor)
+        assertEquals(ReadingPhase.Reading, viewModel.uiState.value.phase)
+    }
+
+    @Test
+    fun continuousReadingAdvancesThroughLargeRecognitionBatch() {
+        viewModel.setText(roteiroDeRetomada)
+        viewModel.startReading()
+        fakeEngine.hearFinal(listOf("ouvir", "bem", "é", "uma", "habilidade", "que", "quase", "ninguém", "pratica", "de"))
+
+        assertEquals(9, viewModel.uiState.value.cursor)
+        assertEquals(ReadingPhase.Reading, viewModel.uiState.value.phase)
+    }
+
+    @Test
+    fun wordTapRestartsRecognitionAtSelectedPosition() {
+        viewModel.setText(roteiroDeRetomada)
+        viewModel.startReading()
+        val oldRecognizer = fakeEngine.recognizers.last()
+        oldRecognizer.final(listOf("ouvir", "bem", "é", "uma"))
+        oldRecognizer.final(List(4) { "[unk]" })
+
+        val targetOffset = roteiroDeRetomada.indexOf("Muitas vezes")
+        val tokens = viewModel.uiState.value.tokens
+        val target = tokens.single { it.display.first == targetOffset }.index
+        viewModel.reposition(target)
+        assertEquals(target, viewModel.uiState.value.cursor)
+
+        oldRecognizer.final(listOf("muitas", "vezes", "é", "nesse"))
+        assertEquals(target, viewModel.uiState.value.cursor)
+
+        fakeEngine.hearFinal(listOf("muitas", "vezes", "é", "nesse"))
+        assertEquals(target + 3, viewModel.uiState.value.cursor)
+        assertEquals(ReadingPhase.Reading, viewModel.uiState.value.phase)
+    }
+
+    @Test
     fun onActivityStop_pausesReadingIfNotChangingConfigurations() {
         viewModel.setText("teste de ciclo de vida")
         viewModel.startReading()
@@ -212,5 +276,15 @@ class PrompterViewModelTest {
 
         assertEquals(ReadingPhase.Paused, vm.uiState.value.phase)
         assertFalse(vm.uiState.value.micAvailable)
+    }
+
+    private companion object {
+        // Trechos de etapa0/textos/T05.txt.
+        val roteiroDeRetomada =
+            "Ouvir bem é uma habilidade que quase ninguém pratica de propósito. " +
+                "A maioria de nós escuta apenas o suficiente para preparar a próxima frase. " +
+                "Enquanto a outra pessoa fala, já estamos organizando a resposta, procurando um exemplo melhor " +
+                "ou esperando a pausa certa para entrar na conversa. " +
+                "Muitas vezes, é nesse intervalo que a pessoa encontra coragem para dizer o que realmente queria dizer."
     }
 }

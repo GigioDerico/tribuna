@@ -55,7 +55,7 @@ class AlignerTest {
     @Test
     fun menosDeKPalavras_ficaParadoSemMudarMissStreak_D5() {
         val start = normal.reposition(0).copy(missStreak = 1)
-        val next = normal.advance(start, listOf("ouvir", "bem"))
+        val next = normal.advance(start, listOf("ouvir", "[unk]"))
         assertEquals(AlignState(0, 0, 1, Move.Stay, 0.0), next)
     }
 
@@ -124,131 +124,22 @@ class AlignerTest {
         assertTrue("nunca abaixo de h − 3", after.all { it.state.cursor >= h - 3 })
     }
 
-    /** Q2: fica vermelho se a recuperação saltar com dois ou mais candidatos (ex.: para o primeiro). */
     @Test
-    fun recuperacaoAmbigua_naoMoveOCursor_L30() {
+    fun trechosRepetidosDistantesFicamForaDaRetomada_L30() {
         val l30 = TestTexts.tokens("L30")
         val aligner = Aligner(l30, AlignPresets.normal)
         val first = Speech.indexOf(l30, "no fim do ano a")
         val second = Speech.indexOf(l30, "no fim do ano a", first + 1)
         assertTrue("duas cópias longe uma da outra", second - first > 1000)
-        val start = first - 100 // a janela [start − 3, start + 40] não alcança nenhuma cópia
+        val start = first - 100
+        val heard = Speech.of(l30, first, first + 5).map { it.word }
         var state = aligner.reposition(start)
-        val tail = mutableListOf<String>()
-        val states = mutableListOf<AlignState>()
-        for (word in "no fim do ano a".split(' ')) {
-            tail += word
-            state = aligner.advance(state, tail)
-            states += state
+        repeat(3) {
+            state = aligner.advance(state, heard)
+            assertEquals(start, state.cursor)
+            assertEquals(start, state.highWater)
+            assertEquals(Move.Stay, state.lastMove)
         }
-        for (s in states) {
-            assertEquals(start, s.cursor)
-            assertEquals(start, s.highWater)
-            assertEquals(Move.Stay, s.lastMove)
-        }
-        assertTrue("as 4 palavras casaram (Q3)", states.last().score >= AlignPresets.normal.longThreshold)
-        assertTrue(states.last().missStreak >= AlignConstants.MISSES_FOR_RECOVERY)
-    }
-
-    /**
-     * Cópias de "no fim do ano a" do L30 (a mais de 1.000 tokens uma da outra), com edições opcionais em cada cópia.
-     * Cada edição troca um token (indicado pelo deslocamento dentro da frase: 0 = "no", 2 = "do", 4 = "a") por uma
-     * palavra, que vira a forma falada única do token.
-     */
-    private class Copies(
-        val tokens: List<Token>,
-        val first: Int,
-        val second: Int,
-    )
-
-    private fun l30Copies(
-        editFirst: Map<Int, String> = emptyMap(),
-        editSecond: Map<Int, String> = emptyMap(),
-    ): Copies {
-        val l30 = TestTexts.tokens("L30")
-        val first = Speech.indexOf(l30, "no fim do ano a")
-        val second = Speech.indexOf(l30, "no fim do ano a", first + 1)
-        val edited = l30.toMutableList()
-        for ((offset, word) in editFirst) edited[first + offset] = l30[first + offset].copy(spoken = listOf(listOf(word)))
-        for ((offset, word) in editSecond) edited[second + offset] = l30[second + offset].copy(spoken = listOf(listOf(word)))
-        return Copies(edited, first, second)
-    }
-
-    private val fala = listOf("no", "fim", "do", "ano", "a")
-
-    /**
-     * Q2 (V6): fica vermelho se a ambiguidade for contada depois do filtro A2. A 2ª cópia ("fim do ano o") tem média
-     * (1+1+1+0,5·0)/3,5 = 0,857 ≥ 0,85, mas a palavra mais nova não casa; ainda assim ela é um 2º candidato.
-     */
-    @Test
-    fun recuperacao_ambiguidadeContaAntesDoFiltroA2() {
-        val copies = l30Copies(editSecond = mapOf(4 to "o"))
-        val aligner = Aligner(copies.tokens, AlignPresets.normal)
-        val start = copies.first - 100
-        val state = aligner.reposition(start).copy(missStreak = 1)
-        val next = aligner.advance(state, fala)
-        assertEquals(AlignState(start, start, 2, Move.Stay, next.score), next)
-        assertTrue("o 2º candidato passou do limite longo (Q3)", next.score >= AlignPresets.normal.longThreshold)
-    }
-
-    /**
-     * Q2 (V4): fica vermelho se o candidato único da recuperação saltar sem A2. A única cópia que passa do limite longo
-     * ("fim do ano o", média 0,857) tem a palavra mais nova sem casar.
-     */
-    @Test
-    fun recuperacao_candidatoUnicoComPalavraNovaSemCasarNaoSalta_A2() {
-        val copies = l30Copies(editFirst = mapOf(4 to "o"), editSecond = mapOf(2 to "xx", 4 to "o"))
-        val aligner = Aligner(copies.tokens, AlignPresets.normal)
-        val start = copies.first - 100
-        val state = aligner.reposition(start).copy(missStreak = 1)
-        val next = aligner.advance(state, fala)
-        assertEquals(AlignState(start, start, 2, Move.Stay, next.score), next)
-        assertTrue("havia um único candidato ≥ limite longo (Q3)", next.score >= AlignPresets.normal.longThreshold)
-    }
-
-    /** Q2 (V10): fica vermelho se a recuperação disparar no 1º miss em vez do 2º (TRD §Alinhamento 4; D7). */
-    @Test
-    fun recuperacao_soNoSegundoMiss_D7() {
-        val copies = l30Copies(editSecond = mapOf(2 to "xx"))
-        val aligner = Aligner(copies.tokens, AlignPresets.normal)
-        val start = copies.first - 100
-        val primeiro = aligner.advance(aligner.reposition(start), fala)
-        assertEquals(AlignState(start, start, 1, Move.Stay, primeiro.score), primeiro)
-        val segundo = aligner.advance(primeiro, fala)
-        assertEquals(Move.Recovery, segundo.lastMove)
-        assertEquals(copies.first + 4, segundo.cursor)
-        assertEquals(copies.first + 4, segundo.highWater)
-        assertEquals(0, segundo.missStreak)
-    }
-
-    /**
-     * Q2 (W4): fica vermelho se a recuperação deixar de exigir 4 palavras ouvidas (`heard.size >= RECOVERY_WORDS`),
-     * por exemplo trocando por `params.k`. A cauda tem só 3 palavras ("do ano a"), que casam com uma única posição
-     * fora da janela (a 2ª cópia tem "do" trocado por "xx"): no Normal e no Ágil o 2º miss fica parado.
-     */
-    @Test
-    fun recuperacao_exigeQuatroPalavrasOuvidas_D12() {
-        val cauda = listOf("do", "ano", "a")
-        val copies = l30Copies(editSecond = mapOf(2 to "xx"))
-        for (params in listOf(AlignPresets.agil, AlignPresets.normal)) {
-            val aligner = Aligner(copies.tokens, params)
-            val start = copies.first - 100
-            val primeiro = aligner.advance(aligner.reposition(start).copy(missStreak = 1), cauda)
-            assertEquals(AlignState(start, start, 2, Move.Stay, primeiro.score), primeiro)
-            // repetindo a mesma cauda: continua parado, o contador só sobe
-            val segundo = aligner.advance(primeiro, cauda)
-            assertEquals(AlignState(start, start, 3, Move.Stay, segundo.score), segundo)
-        }
-    }
-
-    /** Q2 (V8): fica vermelho se o vencedor no próprio cursor não zerar missStreak (D6). */
-    @Test
-    fun vencedorNoCursor_zeraMissStreak_D6() {
-        val c = Speech.indexOf(t01, "Damos conselhos para um problema que não existe") + 2
-        val state = normal.reposition(c).copy(missStreak = 1)
-        val next = normal.advance(state, Speech.of(t01, c - 2, c + 1).map { it.word })
-        assertEquals(AlignState(c, c, 0, Move.Stay, next.score), next)
-        assertEquals(1.0, next.score, 1e-9)
     }
 
     /**

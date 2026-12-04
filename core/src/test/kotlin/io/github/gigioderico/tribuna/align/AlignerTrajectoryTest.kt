@@ -39,13 +39,14 @@ class AlignerTrajectoryTest {
     }
 
     @Test
-    fun palavrasErradasT01_umaEmCincoTrocada() {
-        // D21: na palavra i com i % 5 == 2, alterna variação ortográfica (tira ou põe "s") e palavra do T03.
+    fun palavrasErradasT01_noInteriorDaFrase() {
+        // Alterna variação ortográfica e palavra do T03 enquanto há palavras da mesma frase para retomar.
         val others = Speech.wordsOf(TestTexts.tokens("T03"))
         var next = 0
         val steps =
             Speech.of(t01, 0, t01.size).mapIndexed { i, step ->
-                if (i % 5 != 2) {
+                val interior = i >= AlignPresets.normal.k && i + 2 < t01.size && (i..i + 2).none { t01[it].sentenceStart }
+                if (i % 5 != 2 || !interior) {
                     step
                 } else if ((i / 5) % 2 == 0) {
                     Step.Read(if (step.word.endsWith("s")) step.word.dropLast(1) else step.word + "s", step.token)
@@ -54,7 +55,7 @@ class AlignerTrajectoryTest {
                     Step.Read(others[next++ % others.size], step.token)
                 }
             }
-        assertEquals(43, steps.indices.count { it % 5 == 2 })
+        assertTrue(steps.zip(Speech.of(t01, 0, t01.size)).count { (actual, expected) -> actual.word != expected.word } >= 30)
         val samples = TrajectoryRunner(t01, AlignPresets.normal).run(steps)
         assertNoWrongJumps(samples)
         assertTrue(samples.fractionWithinDelay() >= 0.95)
@@ -62,42 +63,44 @@ class AlignerTrajectoryTest {
     }
 
     @Test
-    fun puloDeParagrafoT05_recuperaAte6Palavras() {
+    fun puloDeParagrafoT05_aguardaReposicionamento() {
         val t05 = TestTexts.tokens("T05")
         val skipped = Speech.indexOf(t05, "Isso tem um custo")
         val resume = Speech.indexOf(t05, "Ouvir com atenção começa")
         val before = Speech.of(t05, 0, skipped)
-        val samples = TrajectoryRunner(t05, AlignPresets.normal).run(before + Speech.of(t05, resume, t05.size))
+        val skippedSpeech = Speech.of(t05, resume, resume + AlignPresets.normal.k)
+        val steps = before + skippedSpeech + Step.Reposition(resume) + Speech.of(t05, resume, t05.size)
+        val samples = TrajectoryRunner(t05, AlignPresets.normal).run(steps)
         assertNoWrongJumps(samples)
-        assertCaughtUpBySixthWord(samples, firstStep = before.size)
-        assertTrue(samples.any { it.state.lastMove == Move.Recovery })
+        assertTrue(samples.drop(before.size).take(skippedSpeech.size).all { it.state.cursor == skipped - 1 })
+        assertCaughtUpBySixthWord(samples, firstStep = before.size + skippedSpeech.size + 1)
         assertEquals(t05.lastIndex, samples.last().state.cursor)
     }
 
     @Test
-    fun saltoLongoDentroDaJanelaT01_pularUmaFrase() {
+    fun saltoDentroDaJanelaAntigaT01_mantemOCursor() {
         val skipped = Speech.indexOf(t01, "Damos conselhos para um problema")
         val resume = Speech.indexOf(t01, "E a pessoa sai")
         assertTrue(resume - skipped < AlignPresets.normal.window)
-        val samples =
-            TrajectoryRunner(t01, AlignPresets.normal).run(Speech.of(t01, 0, skipped) + Speech.of(t01, resume, t01.size))
+        val samples = TrajectoryRunner(t01, AlignPresets.normal).run(Speech.of(t01, 0, skipped) + Speech.of(t01, resume, resume + 4))
         assertNoWrongJumps(samples)
-        assertTrue(samples.any { it.state.lastMove == Move.LongJump })
+        assertTrue(samples.drop(skipped).all { it.state.cursor == skipped - 1 })
     }
 
     @Test
-    fun improvisoT04_cursorParadoERetomaAte6Palavras() {
+    fun improvisoT04_cursorParadoERetomaNaFraseDoToque() {
         val t04 = TestTexts.tokens("T04")
         val back = Speech.indexOf(t04, "Isso tem um custo")
         val improv = Speech.improv(Speech.wordsOf(TestTexts.tokens("T03")))
         val before = Speech.of(t04, 0, back)
         val samples =
-            TrajectoryRunner(t04, AlignPresets.normal).run(before + improv + Speech.of(t04, back, t04.size))
+            TrajectoryRunner(t04, AlignPresets.normal).run(before + improv + Step.Reposition(back) + Speech.of(t04, back, t04.size))
         val during = samples.filter { it.kind == Kind.Improv }
         assertEquals(improv.size, during.size)
-        assertTrue("cursor mudou no improviso", during.all { it.state.cursor == it.previousCursor })
+        val moves = during.filter { it.state.cursor != it.previousCursor }
+        assertTrue("cursor mudou no improviso: $moves", moves.isEmpty())
         assertNoWrongJumps(samples)
-        assertCaughtUpBySixthWord(samples, firstStep = before.size + improv.size)
+        assertCaughtUpBySixthWord(samples, firstStep = before.size + improv.size + 1)
     }
 
     @Test
@@ -151,23 +154,14 @@ class AlignerTrajectoryTest {
     }
 
     @Test
-    fun cadaMoveApareceComoLastMove() {
-        val seen = mutableSetOf<Move>()
-        seen += TrajectoryRunner(t01, AlignPresets.normal).run(Speech.of(t01, 0, t01.size)).map { it.state.lastMove }
-        val skipped = Speech.indexOf(t01, "Damos conselhos para um problema")
-        val resume = Speech.indexOf(t01, "E a pessoa sai")
-        seen +=
-            TrajectoryRunner(t01, AlignPresets.normal)
-                .run(Speech.of(t01, 0, skipped) + Speech.of(t01, resume, t01.size))
-                .map { it.state.lastMove }
-        val t05 = TestTexts.tokens("T05")
-        seen +=
-            TrajectoryRunner(t05, AlignPresets.normal)
-                .run(
-                    Speech.of(t05, 0, Speech.indexOf(t05, "Isso tem um custo")) +
-                        Speech.of(t05, Speech.indexOf(t05, "Ouvir com atenção começa"), t05.size),
-                ).map { it.state.lastMove }
-        seen += TrajectoryRunner(t01, AlignPresets.normal).run(listOf(Step.Reposition(20))).map { it.state.lastMove }
-        assertEquals(Move.entries.toSet(), seen)
+    fun retomadaLocalFazParteDaTrajetoriaSemSaltoLongo() {
+        val start = Speech.indexOf(t01, "Damos conselhos para um problema")
+        val steps =
+            listOf(Step.Reposition(start)) + Speech.of(t01, start, start + 3) +
+                Step.Improv("[unk]") + Speech.of(t01, start + 4, t01.size)
+        val samples = TrajectoryRunner(t01, AlignPresets.normal).run(steps)
+        assertEquals(setOf(Move.Stay, Move.Short, Move.Recovery, Move.Reposition), samples.map { it.state.lastMove }.toSet())
+        assertNoWrongJumps(samples)
+        assertEquals(t01.lastIndex, samples.last().state.cursor)
     }
 }

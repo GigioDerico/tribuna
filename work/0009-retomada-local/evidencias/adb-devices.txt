@@ -1,0 +1,4 @@
+Comando: .tools\android-sdk\platform-tools\adb.exe devices -l
+Código de saída: 0
+
+List of devices attached

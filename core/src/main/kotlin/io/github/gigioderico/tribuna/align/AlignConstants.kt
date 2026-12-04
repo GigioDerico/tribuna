@@ -11,10 +11,7 @@ object AlignConstants {
     /** Nenhum movimento automático abaixo de highWater − 3 (TRD §Alinhamento 2 e 5; CLAUDE.md regra 6). */
     const val MAX_BACK_FROM_HIGH_WATER = 3
 
-    /** A recuperação dispara quando o missStreak chega a 2 (TRD §Alinhamento 4; D7). */
-    const val MISSES_FOR_RECOVERY = 2
-
-    /** Palavras comparadas na recuperação (TRD §Alinhamento 4: "4 ou mais"; D7). */
+    /** Palavras mantidas para comparar uma sequência na retomada local (TRD §Alinhamento 4). */
     const val RECOVERY_WORDS = 4
 
     /** Palavras comuns do PRD, na forma normalizada; "é" também conta, porque normaliza para "e" (D10). */

@@ -1,7 +1,6 @@
 package io.github.gigioderico.tribuna.align
 
 import io.github.gigioderico.tribuna.align.AlignConstants.MAX_BACK_FROM_HIGH_WATER
-import io.github.gigioderico.tribuna.align.AlignConstants.MISSES_FOR_RECOVERY
 import io.github.gigioderico.tribuna.align.AlignConstants.RECOVERY_WORDS
 import io.github.gigioderico.tribuna.align.AlignConstants.SHORT_DISTANCE_TOKENS
 import java.util.Locale
@@ -16,8 +15,8 @@ import kotlin.math.max
  * Só reposition move o cursor livremente, e ele redefine cursor e highWater para a nova posição.
  *
  * `words` é a cauda das palavras confirmadas desde o último reposition (ou início da sessão), em ordem,
- * terminando na mais nova; quem chama mantém a cauda e chama advance uma vez por lote de palavras novas
- * (impl_plan 0002, decisão A1). Só as últimas max(k, 4) palavras são lidas.
+ * terminando na mais nova; quem chama mantém a cauda e chama advance para cada palavra confirmada nova.
+ * Só as últimas max(k, 4) palavras são lidas.
  * O cursor é o índice do último token falado (D2); a leitura começa com reposition(0) (D3).
  */
 class Aligner(
@@ -27,6 +26,14 @@ class Aligner(
     private val forms: List<List<List<String>>> =
         tokens.map { token -> token.spoken.map { form -> form.flatMap(Normalizer::words) }.filter { it.isNotEmpty() } }
     private val weights: DoubleArray = DoubleArray(tokens.size) { tokens[it].weight.toDouble() }
+    private val sentenceStarts =
+        IntArray(tokens.size).apply {
+            var start = 0
+            tokens.forEachIndexed { index, token ->
+                if (token.sentenceStart) start = index
+                this[index] = start
+            }
+        }
 
     fun advance(
         state: AlignState,
@@ -34,33 +41,21 @@ class Aligner(
     ): AlignState {
         if (tokens.isEmpty()) return state
         val heard = recentWords(words)
+        val from = maxOf(state.cursor - MAX_BACK_FROM_HIGH_WATER, state.highWater - MAX_BACK_FROM_HIGH_WATER, 0)
+        val to = minOf(state.cursor + minOf(params.window, SHORT_DISTANCE_TOKENS), tokens.lastIndex)
+        val window = from..to
+        if (state.missStreak > 0 && heard.isNotEmpty()) return recover(state, window, heard)
         if (heard.size < params.k) return state.copy(lastMove = Move.Stay, score = 0.0) // D5
-        val best = searchWindow(state, heard.takeLast(params.k))
-        if (best.lastWord >= params.shortThreshold) { // decisão A2: a palavra mais nova precisa casar
-            val short = abs(best.position - state.cursor) <= SHORT_DISTANCE_TOKENS && best.similarity >= params.shortThreshold
-            if (short || best.similarity >= params.longThreshold) {
-                if (best.position == state.cursor) {
-                    return state.copy(missStreak = 0, lastMove = Move.Stay, score = best.similarity) // D6
-                }
-                return AlignState(
-                    cursor = best.position,
-                    highWater = max(state.highWater, best.position),
-                    missStreak = 0,
-                    lastMove = if (short) Move.Short else Move.LongJump,
-                    score = best.similarity,
-                )
-            }
+        val recent = heard.takeLast(params.k)
+        val matches = window.map { score(it, recent) }
+        val best = closestBestMatch(state.cursor, matches)
+        val gap = best.position > state.highWater + 1
+        val follows = best.lastWord >= params.shortThreshold && best.similarity >= params.shortThreshold
+        val gapConfirmed = !gap || (isStrong(best) && matches.count(::isStrong) == 1 && recent.any(::isDistinctive))
+        if (follows && gapConfirmed) {
+            return move(state, best, Move.Short)
         }
-        val misses = state.missStreak + 1 // D6: nenhum candidato passou
-        if (misses >= MISSES_FOR_RECOVERY && heard.size >= RECOVERY_WORDS) {
-            val recovery = recover(state.highWater, heard.takeLast(RECOVERY_WORDS))
-            val jump = recovery.jump
-            if (jump != null) {
-                return AlignState(jump.position, jump.position, 0, Move.Recovery, jump.similarity) // D7
-            }
-            return state.copy(missStreak = misses, lastMove = Move.Stay, score = max(best.similarity, recovery.bestSimilarity))
-        }
-        return state.copy(missStreak = misses, lastMove = Move.Stay, score = best.similarity)
+        return stayLost(state, best.similarity)
     }
 
     fun reposition(tokenIndex: Int): AlignState {
@@ -75,10 +70,23 @@ class Aligner(
         val lastWord: Double,
     )
 
-    private class Recovery(
-        val jump: Match?,
-        val bestSimilarity: Double,
-    )
+    private fun move(
+        state: AlignState,
+        match: Match,
+        move: Move,
+    ): AlignState =
+        AlignState(
+            cursor = match.position,
+            highWater = max(state.highWater, match.position),
+            missStreak = 0,
+            lastMove = if (match.position == state.cursor) Move.Stay else move,
+            score = match.similarity,
+        )
+
+    private fun stayLost(
+        state: AlignState,
+        score: Double,
+    ): AlignState = state.copy(missStreak = state.missStreak + 1, lastMove = Move.Stay, score = score)
 
     /** D13: normaliza a fala; [unk] vira a marca que nunca casa. Lê só o fim da cauda. */
     private fun recentWords(words: List<String>): List<String> {
@@ -95,44 +103,59 @@ class Aligner(
         return out.toList().takeLast(needed)
     }
 
-    /** TRD §Alinhamento 2 e D9: janela [max(cursor − 3, highWater − 3), cursor + W]; empate → mais perto do cursor. */
-    private fun searchWindow(
-        state: AlignState,
-        heard: List<String>,
+    /** TRD §Alinhamento 2: em acompanhamento contínuo, o empate favorece a posição mais próxima. */
+    private fun closestBestMatch(
+        cursor: Int,
+        matches: List<Match>,
     ): Match {
-        val from = maxOf(state.cursor - MAX_BACK_FROM_HIGH_WATER, state.highWater - MAX_BACK_FROM_HIGH_WATER, 0)
-        val to = minOf(state.cursor + params.window, tokens.lastIndex)
         var best: Match? = null
-        for (position in from..to) {
-            val match = score(position, heard)
+        for (match in matches) {
             val current = best
             if (current == null ||
                 match.similarity > current.similarity + EPSILON ||
                 (
                     abs(match.similarity - current.similarity) <= EPSILON &&
-                        abs(position - state.cursor) < abs(current.position - state.cursor)
+                        abs(match.position - cursor) < abs(current.position - cursor)
                 )
             ) {
                 best = match
             }
         }
-        return best ?: Match(state.cursor, 0.0, 0.0)
+        return best ?: Match(cursor, 0.0, 0.0)
     }
 
-    /** TRD §Alinhamento 4, D7 e D8: só à frente de highWater; salta só com exatamente uma posição ≥ limite longo. */
+    private fun isStrong(match: Match): Boolean = match.similarity >= params.longThreshold && match.lastWord >= params.shortThreshold
+
+    private fun isDistinctive(word: String): Boolean = word !in AlignConstants.COMMON_WORDS && word != Similarity.UNKNOWN
+
+    /** TRD §Alinhamento 4: após uma falha, só aceita uma correspondência local inequívoca na mesma frase. */
     private fun recover(
-        highWater: Int,
+        state: AlignState,
+        window: IntRange,
         heard: List<String>,
-    ): Recovery {
-        val candidates = mutableListOf<Match>()
-        var bestSimilarity = 0.0
-        for (position in highWater + 1..tokens.lastIndex) {
-            val match = score(position, heard)
-            bestSimilarity = max(bestSimilarity, match.similarity)
-            if (match.similarity >= params.longThreshold) candidates += match
+    ): AlignState {
+        val phrase = sentenceStarts[state.cursor]
+        val matches = if (heard.size >= params.k) window.map { score(it, heard) } else emptyList()
+        val confident = matches.filter(::isStrong)
+        val sequence = confident.singleOrNull()
+        if (sequence != null && sentenceStarts[sequence.position] == phrase) {
+            val confirmsCursor = heard.size >= RECOVERY_WORDS && sequence.similarity == 1.0
+            if (sequence.position != state.cursor || confirmsCursor) return move(state, sequence, Move.Recovery)
         }
-        val only = candidates.singleOrNull()?.takeIf { it.lastWord >= params.shortThreshold }
-        return Recovery(only, bestSimilarity)
+        val word = heard.last()
+        if (confident.isEmpty() && isDistinctive(word)) {
+            val single =
+                window.singleOrNull { position ->
+                    forms[position].any { it.size == 1 && it.single() == word }
+                }
+            if (single != null && single > state.highWater && sentenceStarts[single] == phrase) {
+                return move(state, Match(single, 1.0, 1.0), Move.Recovery)
+            }
+        }
+        if (heard.size < params.k) return state.copy(lastMove = Move.Stay, score = 0.0)
+        val bestSequence = matches.maxOfOrNull { it.similarity } ?: 0.0
+        val bestRecent = if (heard.size > params.k) window.maxOfOrNull { score(it, heard.takeLast(params.k)).similarity } else null
+        return stayLost(state, max(bestSequence, bestRecent ?: 0.0))
     }
 
     /**

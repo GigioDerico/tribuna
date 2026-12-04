@@ -115,7 +115,7 @@ class Aligner(private val tokens: List<Token>, private val params: AlignParams) 
 data class AlignState(
     val cursor: Int,
     val highWater: Int,          // maior posição confirmada desde o último reposicionamento
-    val missStreak: Int,         // resultados seguidos sem avanço, para a recuperação
+    val missStreak: Int,         // falhas consecutivas de alinhamento, para a retomada local
     val lastMove: Move,
     val score: Double,
 )
@@ -238,9 +238,9 @@ O Vosk reescreve a hipótese parcial enquanto ouve mais áudio, inclusive no com
 **Alinhamento** (Aligner, parâmetros por sensibilidade conforme o PRD)
 
 1. O roteiro é visto como uma sequência de palavras faladas, cada uma apontando para o token de origem. Um token com variantes ocupa a variante que melhor casar.
-2. Com as últimas *k* palavras confirmadas, busca na janela `[max(cursor − 3, highWater − 3), cursor + W]` a posição de maior similaridade média ponderada (1 − Levenshtein / maior comprimento; palavras comuns com peso menor).
-3. Avança se a distância for até 5 tokens com similaridade ≥ limite curto, ou se a similaridade for ≥ limite longo. Ao avançar, highWater = max(highWater, cursor).
-4. **Recuperação:** depois de 2 resultados seguidos sem avanço, busca as últimas 4 ou mais palavras só à frente de highWater, até o fim do roteiro. Salta apenas se existir uma única posição acima do limite longo; com dois ou mais candidatos próximos do limite, o cursor fica parado.
+2. Para cada palavra recém-confirmada, busca com a cauda das últimas *k* palavras na janela `[max(0, cursor − 3, highWater − 3), min(último token, cursor + min(W, 5))]`. Usa a similaridade média ponderada (1 − Levenshtein / maior comprimento; palavras comuns com peso menor). O ViewModel publica a posição resultante ao fim do lote de palavras.
+3. Durante o acompanhamento contínuo, a melhor posição e a palavra mais recente precisam atingir o limite curto. Um avanço que pule tokens além de highWater também exige o limite de confiança da sequência, um único candidato forte na janela e ao menos uma palavra distintiva na fala. A janela pode atravessar a pontuação. Ao avançar, highWater = max(highWater, cursor). Se a correspondência falhar, o cursor fica parado e passa a buscar retomada local.
+4. **Retomada local:** os marcadores `Token.sentenceStart` delimitam a frase atual. A retomada compara a cauda de até max(*k*, 4) palavras, desde que haja ao menos *k*. A sequência exige o limite de confiança da sequência e o limite curto na palavra mais recente. O único candidato forte na janela precisa estar na mesma frase. Se for a posição atual, uma sequência exata de pelo menos quatro palavras confirma o ponto de leitura e permite continuar dali. Sem candidato forte, uma palavra exata e distintiva pode retomar a leitura se ocorrer uma única vez na janela, estiver na mesma frase e vier depois de highWater. Palavras comuns ficam fora da busca por palavra isolada. Em caso de dúvida, o cursor espera uma correspondência local ou o toque na palavra desejada.
 5. Nenhum movimento automático leva o cursor abaixo de highWater − 3. Assim, recuos pequenos não se acumulam: o limite é medido sempre contra a maior posição confirmada, não contra a última.
 6. Voltar mais do que isso só por reposition (toque, Volume −, arrasto), que redefine cursor e highWater.
 
@@ -369,7 +369,7 @@ O Revisor só aprova uma entrega com todas as suítes abaixo verdes; o reconcili
 | Suíte                      | Ferramenta                       | O que cobre                                                                                                                                                                                                                                                      |
 |----------------------------|----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Reconciliação de hipóteses | JUnit (JVM)                      | Sequências de parciais com inserção, remoção e correção no começo da frase; Final diferente do último parcial; frase repetida; nenhuma palavra entregue duas vezes nem perdida                                                                                   |
-| Alinhamento                | JUnit (JVM)                      | Normalizer, Tokenizer e Aligner: leitura normal, palavras erradas, pulo de parágrafo, improviso, repetição, trechos repetidos no roteiro, números e variantes de referências; invariante highWater − 3 em recuos sucessivos; recuperação ambígua mantém o cursor |
+| Alinhamento                | JUnit (JVM)                      | Normalizer, Tokenizer e Aligner: leitura normal, palavras erradas, fala distante sem salto, retomada local, improviso, repetição, números e variantes de referências; invariante highWater − 3 em recuos sucessivos; retomada ambígua mantém o cursor |
 | Sessões e leitura          | JUnit + kotlinx-coroutines-test  | ReadingStateMachine e PrompterViewModel com FakeSpeechEngine: callback atrasado de sessão antiga descartado, fala durante a pausa ignorada, cronômetro na pausa, avisos de 5 e 1 min, troca de modo                                                              |
 | Interface                  | Compose UI Test                  | Toque palavra vs. vazio, pausa e retomada, cancelamento da contagem, rotação sem pausar e mantendo a palavra, Editar texto voltando à palavra, Editor sem microfone, modo Constante sem animação em laço                                                         |
 | Integração de voz          | Teste instrumentado no aparelho  | VoskEngine com áudios de textos de teste; compara a trajetória do cursor com a esperada (atraso em 95% do tempo, nenhum salto errado)                                                                                                                            |
@@ -396,6 +396,8 @@ O Revisor só aprova uma entrega com todas as suítes abaixo verdes; o reconcili
 - Assinatura pelo Play App Signing; versão e código de versão no version catalog.
 
 ## Etapa 0: spike de voz
+
+Os critérios desta seção registram o experimento original, que incluía recuperação de salto entre parágrafos. O app segue a regra de retomada local descrita em Motor de voz § Alinhamento.
 
 A Etapa 0 prova, num app mínimo e no aparelho real, que o Vosk mais o reconciliador e o alinhador acompanham um discurso, e que as bibliotecas nativas podem ser publicadas. Ela vem antes da aprovação da arquitetura; se falhar, troca-se o motor atrás do SpeechEngine antes de construir as telas.
 

@@ -252,11 +252,15 @@ class PrompterViewModel(
 
     private fun advanceCursor(fresh: List<String>) {
         val currentAligner = aligner ?: return
-        fresh.forEach(tail::addLast)
         val params = resolveSensitivityParams(appSettings.sensitivity)
         val keep = maxOf(params.k, AlignConstants.RECOVERY_WORDS)
-        while (tail.size > keep) tail.removeFirst()
-        alignState = currentAligner.advance(alignState, tail.toList())
+        // Um Final pode confirmar várias palavras de uma vez. Alinhar em ordem preserva o
+        // acompanhamento dentro da janela curta sem publicar posições intermediárias na tela.
+        for (word in fresh) {
+            tail.addLast(word)
+            while (tail.size > keep) tail.removeFirst()
+            alignState = currentAligner.advance(alignState, tail.toList())
+        }
         _uiState.update { it.copy(cursor = alignState.cursor) }
 
         if (alignState.cursor >= _uiState.value.tokens.size - 1 && _uiState.value.tokens.isNotEmpty()) {

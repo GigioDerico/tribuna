@@ -24,13 +24,16 @@ class AlignerL30Test {
         val steps = mutableListOf<Step>()
         steps += Speech.of(l30, 0, improvBefore)
         steps += improv
+        steps += Step.Reposition(improvBefore)
         steps += Speech.of(l30, improvBefore, pauseBefore)
         steps += Step.NewSession // pausa e retomada: nova sessão, cauda zerada
         steps += Speech.of(l30, pauseBefore, skipped)
-        val skipStep = steps.size
+        val firstSkipped = steps.size
+        val skippedSpeech = Speech.of(l30, resume, resume + AlignPresets.normal.k)
+        steps += skippedSpeech
+        steps += Step.Reposition(resume)
         // Silêncio de 30 s depois do parágrafo do minuto 18: nenhuma chamada (nada a acrescentar).
         steps += Speech.of(l30, resume, bridgeEnd)
-        val repositionStep = steps.size
         steps += Step.Reposition(imagine)
         steps += Speech.of(l30, imagine, repeatEnd)
         steps += Speech.of(l30, repeat, repeatEnd) // repetição como ênfase
@@ -44,21 +47,17 @@ class AlignerL30Test {
         assertEquals(l30.lastIndex, samples.last().state.cursor)
 
         val reads = samples.reads()
+        val duringSkip = samples.filter { it.step in firstSkipped until firstSkipped + skippedSpeech.size }
+        assertTrue(duringSkip.all { it.state.cursor == skipped - 1 })
         val excluded =
-            reads
-                .filter { it.step >= skipStep }
-                .take(6)
-                .map { it.step }
-                .toSet() +
-                reads
-                    .filter { it.step > repositionStep }
-                    .take(6)
-                    .map { it.step }
-                    .toSet()
+            samples
+                .filter { it.kind == Kind.Reposition }
+                .flatMap { reposition ->
+                    reads.filter { it.step > reposition.step }.take(6).map { it.step }
+                }.toSet() + duringSkip.map { it.step }
         val normalReading = reads.filter { it.step !in excluded }
         assertTrue("amostras de leitura normal (Q3)", normalReading.size > 3000)
         assertTrue(normalReading.fractionWithinDelay() >= 0.95)
-        assertTrue(samples.any { it.state.lastMove == Move.Recovery })
 
         val totalMs = runner.advanceNanos.sum() / 1_000_000.0
         val maxMs = runner.advanceNanos.max() / 1_000_000.0

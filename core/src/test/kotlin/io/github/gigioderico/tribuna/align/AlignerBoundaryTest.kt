@@ -51,16 +51,18 @@ class AlignerBoundaryTest {
 
     // ---------------------------------------------------------------- distância curta e limiares
 
-    /** Q2 (L40a, K1, K1b): fica vermelho se "curto" deixar de ser exatamente até 5 tokens do cursor. */
+    /** O sexto token não é candidato, mesmo com correspondência exata. */
     @Test
     fun avancoCurto_valeAteCincoTokensDoCursor() {
         val tokens = script(100)
         val p = params(k = 1, short = 0.6, long = 0.9)
-        val em5 = next(tokens, p, state(10), listOf(noisy(word(15), 2)))
-        assertEquals(AlignState(15, 15, 0, Move.Short, 0.8), em5)
-        val em6 = next(tokens, p, state(10), listOf(noisy(word(16), 2)))
+        val em5 = next(tokens, p, state(10), listOf(word(15)))
+        assertEquals(AlignState(15, 15, 0, Move.Short, 1.0), em5)
+        val insuficiente = next(tokens, p, state(10), listOf(noisy(word(15), 2)))
+        assertEquals(AlignState(10, 10, 1, Move.Stay, 0.8), insuficiente)
+        val em6 = next(tokens, p, state(10), listOf(word(16)))
         assertEquals(AlignState(10, 10, 1, Move.Stay, em6.score), em6)
-        assertEquals(0.8, em6.score, 1e-9)
+        assertTrue(em6.score < 1.0)
     }
 
     /** Q2 (L39a, L40b): fica vermelho se o limiar curto passar de ">=" para ">" (similaridade e palavra mais nova). */
@@ -69,11 +71,11 @@ class AlignerBoundaryTest {
         val tokens = script(100)
         val heard = listOf(noisy(word(12), 2))
         val exact = Similarity.of(heard[0], word(12))
-        val passes = next(tokens, params(k = 1, short = exact, long = 0.99), state(10), heard)
+        val passes = next(tokens, params(k = 1, short = exact, long = 0.99), state(11), heard)
         assertEquals(AlignState(12, 12, 0, Move.Short, exact), passes)
-        val fails = next(tokens, params(k = 1, short = Math.nextUp(exact), long = 0.99), state(10), heard)
+        val fails = next(tokens, params(k = 1, short = Math.nextUp(exact), long = 0.99), state(11), heard)
         assertEquals(1, fails.missStreak)
-        assertEquals(10, fails.cursor)
+        assertEquals(11, fails.cursor)
     }
 
     /** Q2 (L40b): a similaridade média (0,8) está no limiar curto e a palavra mais nova (1,0) passa folgada. */
@@ -83,24 +85,21 @@ class AlignerBoundaryTest {
         // k = 2: palavra anterior com 0,8 e a mais nova exata: média 0,9
         val heard = listOf(noisy(word(11), 2), word(12))
         val avg = (Similarity.of(heard[0], word(11)) + Similarity.of(heard[1], word(12))) / 2.0
-        val passes = next(tokens, params(k = 2, short = avg, long = 0.99), state(10), heard)
+        val passes = next(tokens, params(k = 2, short = avg, long = 0.99), state(11), heard)
         assertEquals(12, passes.cursor)
         assertEquals(Move.Short, passes.lastMove)
-        val fails = next(tokens, params(k = 2, short = Math.nextUp(avg), long = 0.99), state(10), heard)
-        assertEquals(10, fails.cursor)
+        val fails = next(tokens, params(k = 2, short = Math.nextUp(avg), long = 0.99), state(11), heard)
+        assertEquals(11, fails.cursor)
         assertEquals(1, fails.missStreak)
     }
 
-    /** Q2 (L41b): fica vermelho se o limiar longo passar de ">=" para ">". Salto a 20 tokens do cursor. */
+    /** Um candidato distante fica fora também no estágio de retomada. */
     @Test
-    fun limiarLongo_iguaisPassam_maiorQueNaoPassa() {
+    fun retomadaNaoConsideraCandidatoDistante() {
         val tokens = script(100)
-        val heard = listOf(noisy(word(30), 1))
-        val exact = Similarity.of(heard[0], word(30))
-        val passes = next(tokens, params(k = 1, short = 0.5, long = exact), state(10), heard)
-        assertEquals(AlignState(30, 30, 0, Move.LongJump, exact), passes)
-        val fails = next(tokens, params(k = 1, short = 0.5, long = Math.nextUp(exact)), state(10), heard)
-        assertEquals(AlignState(10, 10, 1, Move.Stay, fails.score), fails)
+        val heard = listOf(word(27), word(28), word(29), word(30))
+        val result = next(tokens, params(k = 2, short = 0.6, long = 0.9), state(10, missStreak = 1), heard)
+        assertEquals(AlignState(10, 10, 2, Move.Stay, result.score), result)
     }
 
     /** Q2 (L48): fica vermelho se um movimento não zerar missStreak. */
@@ -108,17 +107,16 @@ class AlignerBoundaryTest {
     fun movimento_zeraMissStreak() {
         val tokens = script(100)
         val p = params(k = 1, short = 0.6, long = 0.9)
-        assertEquals(AlignState(12, 12, 0, Move.Short, 1.0), next(tokens, p, state(10, missStreak = 1), listOf(word(12))))
-        assertEquals(AlignState(40, 40, 0, Move.LongJump, 1.0), next(tokens, p, state(10, missStreak = 1), listOf(word(40))))
+        assertEquals(AlignState(12, 12, 0, Move.Recovery, 1.0), next(tokens, p, state(10, missStreak = 1), listOf(word(12))))
     }
 
     /** Q2 (L104b, L104c): fica vermelho se a janela passar de cursor + W em mais ou menos uma posição. */
     @Test
     fun janela_terminaExatamenteEmCursorMaisW() {
         val tokens = script(100)
-        val p = params(k = 1, short = 0.6, long = 0.9, window = 10)
-        assertEquals(AlignState(20, 20, 0, Move.LongJump, 1.0), next(tokens, p, state(10), listOf(word(20))))
-        val fora = next(tokens, p, state(10), listOf(word(21)))
+        val p = params(k = 1, short = 0.6, long = 0.9, window = 4)
+        assertEquals(AlignState(14, 14, 0, Move.Short, 1.0), next(tokens, p, state(10), listOf(word(14))))
+        val fora = next(tokens, p, state(10), listOf(word(15)))
         assertEquals(10, fora.cursor)
         assertEquals(1, fora.missStreak)
     }
@@ -159,7 +157,7 @@ class AlignerBoundaryTest {
         val quase = "z" + longo.drop(1) // 1 troca: 1 − 1/150
         val tokens = script(60, forms = mapOf(11 to listOf(listOf(quase)), 14 to listOf(listOf(longo))))
         val p = params(k = 1, short = 0.6, long = 0.9)
-        val result = next(tokens, p, state(10), listOf(longo))
+        val result = next(tokens, p, state(10, highWater = 13), listOf(longo))
         assertEquals(14, result.cursor) // a exata, mais longe, vence a quase exata, mais perto
         assertEquals(1.0, result.score, 1e-12)
     }
@@ -336,9 +334,9 @@ class AlignerBoundaryTest {
         assertEquals(Move.Stay, fails.lastMove)
     }
 
-    /** Q2 (L129): o token em highWater não é candidato da recuperação (só os à frente). */
+    /** Reconhecer a posição atual não retoma o acompanhamento. */
     @Test
-    fun recuperacao_naoOlhaOTokenEmHighWater() {
+    fun recuperacaoNaPosicaoAtualMantemAPerdaDeAlinhamento() {
         val r = recovery(c = 21, size = 60)
         val result = next(r.tokens, agilLike, state(21, missStreak = 1), r.heard)
         assertEquals(21, result.cursor)
@@ -346,15 +344,15 @@ class AlignerBoundaryTest {
         assertEquals(Move.Stay, result.lastMove)
     }
 
-    /** Q2 (L56b): a recuperação parte de highWater, não do cursor (cursor 19, highWater 21, candidato em 20). */
+    /** A retomada pode acontecer abaixo de highWater, sem reduzi-lo nem cruzar o limite de recuo. */
     @Test
-    fun recuperacao_partedeHighWaterNaoDoCursor() {
+    fun recuperacaoAbaixoDeHighWaterPreservaOMaximoConfirmado() {
         val r = recovery(c = 20, size = 60)
         val result = next(r.tokens, agilLike, AlignState(19, 21, 1, Move.Stay, 0.0), r.heard)
-        assertEquals(19, result.cursor)
+        assertEquals(20, result.cursor)
         assertEquals(21, result.highWater)
-        assertEquals(2, result.missStreak)
-        assertEquals(Move.Stay, result.lastMove)
+        assertEquals(0, result.missStreak)
+        assertEquals(Move.Recovery, result.lastMove)
     }
 
     /** Q2 (L129c): o último token do roteiro também é candidato da recuperação. */
