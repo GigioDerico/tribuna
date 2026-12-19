@@ -1,0 +1,418 @@
+diff --git a/core/build.gradle.kts b/core/build.gradle.kts
+index 201003a..326b070 100644
+--- a/core/build.gradle.kts
++++ b/core/build.gradle.kts
+@@ -22,12 +22,20 @@ dependencies {
+ // Os testes do align leem os textos de teste de etapa0/textos/ (spec 0002; CLAUDE.md "Textos de teste").
+ val textosDeTeste = rootProject.layout.projectDirectory.dir("textos")
+ 
++// Transcrições sintéticas dos textos de teste (0010); ficam em etapa0/, fora do APK (AGENTS.md, regra 3).
++val eventosDeTeste = rootProject.layout.projectDirectory.dir("etapa0/eventos/retomada-0010")
++
+ tasks.named<Test>("test") {
+     inputs
+         .dir(textosDeTeste)
+         .withPropertyName("textosDeTeste")
+         .withPathSensitivity(PathSensitivity.RELATIVE)
++    inputs
++        .dir(eventosDeTeste)
++        .withPropertyName("eventosDeTeste")
++        .withPathSensitivity(PathSensitivity.RELATIVE)
+     systemProperty("tribuna.textos", textosDeTeste.asFile.absolutePath)
++    systemProperty("tribuna.eventos", eventosDeTeste.asFile.absolutePath)
+ }
+ 
+ ktlint {
+diff --git a/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerBoundaryTest.kt b/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerBoundaryTest.kt
+index 9d53ade..58413db 100644
+--- a/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerBoundaryTest.kt
++++ b/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerBoundaryTest.kt
+@@ -93,13 +93,15 @@ class AlignerBoundaryTest {
+         assertEquals(1, fails.missStreak)
+     }
+ 
+-    /** Um candidato distante fica fora também no estágio de retomada. */
++    /** A retomada procura até cursor + W; um token além, o cursor espera (TRD §Alinhamento 4). */
+     @Test
+-    fun retomadaNaoConsideraCandidatoDistante() {
++    fun retomadaConsideraCandidatosAteW() {
+         val tokens = script(100)
+         val heard = listOf(word(27), word(28), word(29), word(30))
+-        val result = next(tokens, params(k = 2, short = 0.6, long = 0.9), state(10, missStreak = 1), heard)
+-        assertEquals(AlignState(10, 10, 2, Move.Stay, result.score), result)
++        val p = params(k = 2, short = 0.6, long = 0.9, window = 20)
++        assertEquals(AlignState(30, 30, 0, Move.Recovery, 1.0), next(tokens, p, state(10, missStreak = 1), heard))
++        val alem = next(tokens, p, state(9, missStreak = 1), heard)
++        assertEquals(AlignState(9, 9, 2, Move.Stay, alem.score), alem)
+     }
+ 
+     /** Q2 (L48): fica vermelho se um movimento não zerar missStreak. */
+@@ -334,14 +336,12 @@ class AlignerBoundaryTest {
+         assertEquals(Move.Stay, fails.lastMove)
+     }
+ 
+-    /** Reconhecer a posição atual não retoma o acompanhamento. */
++    /** Um único candidato forte na posição atual confirma o ponto: o cursor não anda e a falha é zerada. */
+     @Test
+-    fun recuperacaoNaPosicaoAtualMantemAPerdaDeAlinhamento() {
++    fun recuperacaoNaPosicaoAtualConfirmaOPontoSemMoverOCursor() {
+         val r = recovery(c = 21, size = 60)
+         val result = next(r.tokens, agilLike, state(21, missStreak = 1), r.heard)
+-        assertEquals(21, result.cursor)
+-        assertEquals(2, result.missStreak)
+-        assertEquals(Move.Stay, result.lastMove)
++        assertEquals(AlignState(21, 21, 0, Move.Stay, recoveryScore(r)), result)
+     }
+ 
+     /** A retomada pode acontecer abaixo de highWater, sem reduzi-lo nem cruzar o limite de recuo. */
+diff --git a/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerRetomadaTest.kt b/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerRetomadaTest.kt
+index c387f6c..a66f47e 100644
+--- a/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerRetomadaTest.kt
++++ b/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerRetomadaTest.kt
+@@ -3,10 +3,29 @@ package io.github.gigioderico.tribuna.align
+ import org.junit.Assert.assertEquals
+ import org.junit.Assert.assertTrue
+ import org.junit.Test
++import java.util.Random
+ 
+ class AlignerRetomadaTest {
+     private val t01 = TestTexts.tokens("T01")
+     private val presets = listOf(AlignPresets.conservador, AlignPresets.normal, AlignPresets.agil)
++    private val perfisDoApp = PerfisDoApp.todos.values
++
++    /** Palavras sorteadas com semente fixa, todas diferentes e não comuns. */
++    private fun roteiroSemRepeticao(
++        size: Int,
++        fraseEm: Set<Int>,
++    ): List<Token> {
++        val random = Random(10)
++        return List(size) { i ->
++            val word = String(CharArray(10) { 'a' + random.nextInt(26) })
++            Token(i, i..i, listOf(listOf(word)), 1f, sentenceStart = i in fraseEm)
++        }
++    }
++
++    private fun falaTerminandoEm(
++        tokens: List<Token>,
++        end: Int,
++    ): List<String> = Speech.of(tokens, end - 3, end + 1).map { it.word }
+ 
+     @Test
+     fun fimDoRoteiroNaoMoveOCursorMesmoComCorrespondenciaRepetida() {
+@@ -45,34 +64,111 @@ class AlignerRetomadaTest {
+     }
+ 
+     @Test
+-    fun aposFalhaUmaPalavraDaMesmaFraseRetomaALeitura() {
++    fun aposFalhaUmaPalavraIsoladaNaoMoveOCursor() {
+         val start = Speech.indexOf(t01, "Damos conselhos para um problema")
+         for (params in presets) {
+             val aligner = Aligner(t01, params)
+             val lost = aligner.advance(aligner.reposition(start), List(params.k) { "[unk]" })
+-            val resumed = aligner.advance(lost, listOf("problema"))
+-            assertEquals(start + 4, resumed.cursor)
+-            assertEquals(start + 4, resumed.highWater)
+-            assertEquals(Move.Recovery, resumed.lastMove)
++            for (heard in listOf(listOf("problema"), List(3) { "[unk]" } + "problema")) {
++                val after = aligner.advance(lost, heard)
++                assertEquals(start, after.cursor)
++                assertEquals(start, after.highWater)
++                assertEquals(Move.Stay, after.lastMove)
++            }
+         }
+     }
+ 
++    /** AC6: k palavras na frase seguinte, terminando até no quinto token à frente. Só palavras comuns esperam (AC7). */
+     @Test
+-    fun aposFalhaOutraFraseProximaDependeDeToque() {
+-        val start = Speech.indexOf(t01, "Damos conselhos para um problema") + 7
+-        val next = start + 1
+-        assertTrue(t01[next].sentenceStart)
+-        for (params in presets) {
+-            val aligner = Aligner(t01, params)
+-            val lost = aligner.advance(aligner.reposition(start), List(params.k) { "[unk]" })
+-            val batch = Speech.of(t01, next, next + params.k).map { it.word }
+-            val after = aligner.advance(lost, batch)
+-            assertEquals(start, after.cursor)
+-            assertEquals(start, after.highWater)
+-            assertEquals(Move.Stay, after.lastMove)
+-
+-            val touched = aligner.reposition(next)
+-            assertEquals(next + params.k - 1, aligner.advance(touched, batch).cursor)
++    fun aposFalhaKPalavrasPertoRetomamNaFraseSeguinte() {
++        for (params in presets + perfisDoApp) {
++            for (end in listOf(10 + params.k, 15)) {
++                val tokens = roteiroSemRepeticao(size = 100, fraseEm = setOf(0, 11))
++                val aligner = Aligner(tokens, params)
++                val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
++                val after = aligner.advance(lost, falaTerminandoEm(tokens, end).takeLast(params.k))
++                assertEquals("$params até $end", end, after.cursor)
++                assertEquals(end, after.highWater)
++                assertEquals(Move.Recovery, after.lastMove)
++
++                val comuns = listOf("e", "o", "que", "de").take(params.k)
++                val soComuns =
++                    tokens.map {
++                        val posicao = it.index - (end - params.k + 1)
++                        if (posicao in comuns.indices) it.copy(spoken = listOf(listOf(comuns[posicao])), weight = 0.5f) else it
++                    }
++                val parado = Aligner(soComuns, params).advance(lost, comuns)
++                assertEquals("$params comuns até $end", 10, parado.cursor)
++                assertEquals(Move.Stay, parado.lastMove)
++            }
++        }
++    }
++
++    /** A busca até W começa em highWater − 3: a mesma sequência um token abaixo não move o cursor. */
++    @Test
++    fun aposFalhaRetomadaNaoRecuaAlemDeHighWaterMenos3() {
++        for (params in perfisDoApp) {
++            val tokens = roteiroSemRepeticao(size = 100, fraseEm = setOf(0))
++            val aligner = Aligner(tokens, params)
++            val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
++            assertEquals(7, aligner.advance(lost, falaTerminandoEm(tokens, 7)).cursor)
++            assertEquals(10, aligner.advance(lost, falaTerminandoEm(tokens, 6)).cursor)
++        }
++    }
++
++    /** AC5: a última palavra ouvida está exatamente em cursor + W; um token além, nem repetindo três vezes. */
++    @Test
++    fun aposFalhaQuatroPalavrasRetomamEmOutraFraseAteWENaoAlem() {
++        for (params in perfisDoApp) {
++            val tokens = roteiroSemRepeticao(size = 100, fraseEm = setOf(0, 20, 30))
++            val aligner = Aligner(tokens, params)
++            val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
++
++            val noLimite = aligner.advance(lost, falaTerminandoEm(tokens, 10 + params.window))
++            assertEquals(10 + params.window, noLimite.cursor)
++            assertEquals(Move.Recovery, noLimite.lastMove)
++
++            var alem = lost
++            repeat(3) {
++                alem = aligner.advance(alem, falaTerminandoEm(tokens, 11 + params.window))
++                assertEquals(10, alem.cursor)
++                assertEquals(10, alem.highWater)
++                assertEquals(Move.Stay, alem.lastMove)
++            }
++        }
++    }
++
++    /** AC7: a mesma sequência de quatro palavras duas vezes até W não decide; a única cópia decide. */
++    @Test
++    fun aposFalhaSequenciaRepetidaAteWMantemOCursor() {
++        for (params in perfisDoApp) {
++            val unico = roteiroSemRepeticao(size = 100, fraseEm = setOf(0))
++            val repetido = unico.map { if (it.index in 27..30) it.copy(spoken = unico[it.index - 10].spoken) else it }
++            val heard = falaTerminandoEm(unico, 20)
++            for ((tokens, esperado) in listOf(unico to 20, repetido to 10)) {
++                val aligner = Aligner(tokens, params)
++                val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
++                assertEquals(esperado, aligner.advance(lost, heard).cursor)
++            }
++        }
++    }
++
++    /** AC7 e TRD §Alinhamento 4: até W são precisas duas palavras não comuns; com uma só, o cursor espera. */
++    @Test
++    fun aposFalhaPalavrasComunsNaoRetomamAteW() {
++        val comuns = listOf("e", "o", "que", "de")
++        for (params in perfisDoApp) {
++            for ((distintivas, esperado) in listOf(0 to 10, 1 to 10, 2 to 30)) {
++                val base = roteiroSemRepeticao(size = 100, fraseEm = setOf(0))
++                val tokens =
++                    base.map {
++                        val posicao = it.index - 27
++                        if (posicao in 0 until 4 - distintivas) it.copy(spoken = listOf(listOf(comuns[posicao])), weight = 0.5f) else it
++                    }
++                val aligner = Aligner(tokens, params)
++                val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
++                assertEquals("$params, $distintivas distintivas", esperado, aligner.advance(lost, falaTerminandoEm(tokens, 30)).cursor)
++            }
+         }
+     }
+ 
+diff --git a/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerTrajectoryTest.kt b/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerTrajectoryTest.kt
+index e130fe0..d02b944 100644
+--- a/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerTrajectoryTest.kt
++++ b/core/src/test/kotlin/io/github/gigioderico/tribuna/align/AlignerTrajectoryTest.kt
+@@ -40,7 +40,7 @@ class AlignerTrajectoryTest {
+ 
+     @Test
+     fun palavrasErradasT01_noInteriorDaFrase() {
+-        // Alterna variação ortográfica e palavra do T03 enquanto há palavras da mesma frase para retomar.
++        // Alterna variação ortográfica e palavra do T03 no interior da frase.
+         val others = Speech.wordsOf(TestTexts.tokens("T03"))
+         var next = 0
+         val steps =
+@@ -78,13 +78,14 @@ class AlignerTrajectoryTest {
+     }
+ 
+     @Test
+-    fun saltoDentroDaJanelaAntigaT01_mantemOCursor() {
++    fun puloDentroDeWT01_retomaNaQuartaPalavra() {
+         val skipped = Speech.indexOf(t01, "Damos conselhos para um problema")
+         val resume = Speech.indexOf(t01, "E a pessoa sai")
+         assertTrue(resume - skipped < AlignPresets.normal.window)
+         val samples = TrajectoryRunner(t01, AlignPresets.normal).run(Speech.of(t01, 0, skipped) + Speech.of(t01, resume, resume + 4))
+         assertNoWrongJumps(samples)
+-        assertTrue(samples.drop(skipped).all { it.state.cursor == skipped - 1 })
++        assertEquals(List(3) { skipped - 1 } + (resume + 3), samples.drop(skipped).map { it.state.cursor })
++        assertEquals(Move.Recovery, samples.last().state.lastMove)
+     }
+ 
+     @Test
+diff --git a/core/src/test/kotlin/io/github/gigioderico/tribuna/align/ReproducaoVoskTest.kt b/core/src/test/kotlin/io/github/gigioderico/tribuna/align/ReproducaoVoskTest.kt
+new file mode 100644
+index 0000000..35fed25
+--- /dev/null
++++ b/core/src/test/kotlin/io/github/gigioderico/tribuna/align/ReproducaoVoskTest.kt
+@@ -0,0 +1,149 @@
++package io.github.gigioderico.tribuna.align
++
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import java.io.File
++
++/**
++ * Parâmetros que o app usa. Cópia de `PrompterViewModel.resolveSensitivityParams`, que o `:core` não enxerga;
++ * `PrompterViewModelTest.parametrosDoAppSaoOsDaReproducao` trava os mesmos valores do outro lado (OPR-063).
++ */
++object PerfisDoApp {
++    val todos =
++        mapOf(
++            "Conservador" to AlignParams(k = 3, window = 30, shortThreshold = 0.65, longThreshold = 0.88),
++            "Normal" to AlignParams(k = 2, window = 45, shortThreshold = 0.55, longThreshold = 0.82),
++            "Ágil" to AlignParams(k = 2, window = 60, shortThreshold = 0.50, longThreshold = 0.78),
++        )
++}
++
++/**
++ * Reprodução de transcrições reais do Vosk sobre T01 a T10 lidos por voz sintética (spec 0010, AC1 a AC4).
++ * Uma chamada de advance por palavra confirmada e cauda de max(k, 4), como no PrompterViewModel.
++ * Os números são piso: resultado melhor troca o número; pior reprova.
++ */
++class ReproducaoVoskTest {
++    private class Piso(
++        val leiturasCompletas: Int,
++        val falhasAceitas: Set<String>,
++        val paradaMaxima: Int,
++        val alheiosAcimaDe5: Int,
++        val maiorAlheio: Int,
++    )
++
++    private class Resultado(
++        val cursor: Int,
++        val deslocamento: Int,
++        val parada: Int,
++        val menorFolga: Int,
++    )
++
++    private val pisos =
++        mapOf(
++            "Conservador" to Piso(29, setOf("T04-snr8"), 123, 0, 4),
++            "Normal" to Piso(30, emptySet(), 98, 14, 27),
++            "Ágil" to Piso(30, emptySet(), 98, 18, 27),
++        )
++
++    private val arquivos: List<File> by lazy {
++        val dir = File(System.getProperty("tribuna.eventos") ?: error("propriedade tribuna.eventos ausente: rode pelo Gradle"))
++        dir.listFiles { file -> file.extension == "txt" }!!.sortedBy { it.name }
++    }
++    private val textos = (1..10).map { "T%02d".format(it) }.associateWith(TestTexts::tokens)
++
++    @Test
++    fun entrada_temOsTrintaArquivos() {
++        val esperados = textos.keys.flatMap { texto -> listOf("limpo", "snr15", "snr8").map { "$texto-$it" } }
++        assertEquals(esperados.sorted(), arquivos.map { it.nameWithoutExtension }.sorted())
++        assertTrue(arquivos.all { it.readLines().size > 100 })
++    }
++
++    @Test
++    fun leitura_chegaAoFimSemParadaLonga() {
++        for ((perfil, params) in PerfisDoApp.todos) {
++            val piso = pisos.getValue(perfil)
++            val resultados =
++                arquivos.associate { arquivo ->
++                    val tokens = textos.getValue(arquivo.name.take(3))
++                    arquivo.nameWithoutExtension to (tokens to reproduz(tokens, params, arquivo, inicio = 0, prefixo = false))
++                }
++            val falhas = resultados.filterValues { (tokens, r) -> r.cursor < 0.98 * tokens.lastIndex }.keys
++            val parada = resultados.filterKeys { it !in piso.falhasAceitas }.values.maxOf { it.second.parada }
++            println("0010 leitura $perfil: ${resultados.size - falhas.size}/${resultados.size}, falhas $falhas, parada $parada eventos")
++            assertEquals(perfil, piso.falhasAceitas, falhas)
++            assertEquals(perfil, piso.leiturasCompletas, resultados.size - falhas.size)
++            assertTrue("$perfil parada $parada", parada <= piso.paradaMaxima)
++            assertTrue(perfil, resultados.values.all { it.second.menorFolga >= -3 })
++        }
++    }
++
++    @Test
++    fun falaAlheia_temSaltoLimitado() {
++        for ((perfil, params) in PerfisDoApp.todos) {
++            val piso = pisos.getValue(perfil)
++            val casos = mutableListOf<Resultado>()
++            for (roteiro in listOf("T01", "T02", "T03", "T09")) {
++                val tokens = textos.getValue(roteiro)
++                for (arquivo in arquivos) {
++                    val outro = arquivo.name.take(3)
++                    // T04 a T08 e T10 são variações do T01: não são fala alheia para ele.
++                    if (outro == roteiro || (roteiro == "T01" && outro !in setOf("T02", "T03", "T09"))) continue
++                    for (divisor in listOf(4, 2)) {
++                        val r = reproduz(tokens, params, arquivo, inicio = tokens.size / divisor, prefixo = true)
++                        assertTrue("$perfil $roteiro<-${arquivo.name}@$divisor chegou ao fim", r.cursor < tokens.lastIndex)
++                        casos += r
++                    }
++                }
++            }
++            val acima = casos.count { it.deslocamento > 5 }
++            val maior = casos.maxOf { it.deslocamento }
++            val menor = casos.minOf { it.deslocamento }
++            println("0010 alheio $perfil: $acima/${casos.size} acima de 5, maior $maior, menor $menor")
++            assertEquals(180, casos.size)
++            assertTrue("$perfil acima de 5: $acima", acima <= piso.alheiosAcimaDe5)
++            assertTrue("$perfil maior: $maior", maior <= piso.maiorAlheio)
++            assertTrue("$perfil menor: $menor", menor >= -3)
++            assertTrue(perfil, casos.all { it.menorFolga >= -3 })
++        }
++    }
++
++    /** Com [prefixo], o roteiro é falado até [inicio] antes da fala alheia, e o deslocamento conta dali. */
++    private fun reproduz(
++        tokens: List<Token>,
++        params: AlignParams,
++        arquivo: File,
++        inicio: Int,
++        prefixo: Boolean,
++    ): Resultado {
++        val aligner = Aligner(tokens, params)
++        val reconciler = PartialReconciler()
++        val tail = ArrayDeque<String>()
++        var state = aligner.reposition(inicio)
++        var menorFolga = 0
++
++        fun ouve(word: String) {
++            tail.addLast(word)
++            while (tail.size > maxOf(params.k, AlignConstants.RECOVERY_WORDS)) tail.removeFirst()
++            val highWater = state.highWater
++            state = aligner.advance(state, tail.toList())
++            menorFolga = minOf(menorFolga, state.cursor - highWater)
++        }
++
++        if (prefixo) Speech.of(tokens, inicio - 3, inicio + 1).forEach { ouve(it.word) }
++        val base = state.cursor
++        var ultimoMovimento = 0
++        var parada = 0
++        val eventos = arquivo.readLines()
++        eventos.forEachIndexed { i, evento ->
++            val words = evento.drop(2).split(' ').filter { it.isNotEmpty() }
++            val before = state.cursor
++            (if (evento.startsWith("F")) reconciler.onFinal(words) else reconciler.onPartial(words)).forEach(::ouve)
++            if (state.cursor != before) {
++                parada = maxOf(parada, i - ultimoMovimento)
++                ultimoMovimento = i
++            }
++        }
++        return Resultado(state.cursor, state.cursor - base, maxOf(parada, eventos.size - ultimoMovimento), menorFolga)
++    }
++}

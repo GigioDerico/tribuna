@@ -3,7 +3,9 @@ package io.github.gigioderico.tribuna.viewmodel
 import io.github.gigioderico.tribuna.data.ScrollMode
 
 sealed interface ReadingEvent {
-    data object Start : ReadingEvent
+    data class Start(
+        val tokenIndex: Int,
+    ) : ReadingEvent
 
     data object Pause : ReadingEvent
 
@@ -58,9 +60,13 @@ object ReadingStateMachine {
                     is ReadingPhase.Idle, is ReadingPhase.Finished -> {
                         val effects =
                             if (currentMode == ScrollMode.Voice) {
-                                listOf(SideEffect.StartCapture, SideEffect.BeginSession)
+                                listOf(
+                                    SideEffect.ResetPosition(event.tokenIndex),
+                                    SideEffect.StartCapture,
+                                    SideEffect.BeginSession,
+                                )
                             } else {
-                                emptyList()
+                                listOf(SideEffect.ResetPosition(event.tokenIndex))
                             }
                         TransitionResult(ReadingPhase.Reading, currentMode, effects)
                     }

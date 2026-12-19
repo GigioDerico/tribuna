@@ -1,6 +1,7 @@
 package io.github.gigioderico.tribuna.align
 
 import io.github.gigioderico.tribuna.align.AlignConstants.MAX_BACK_FROM_HIGH_WATER
+import io.github.gigioderico.tribuna.align.AlignConstants.RECOVERY_DISTINCTIVE_WORDS
 import io.github.gigioderico.tribuna.align.AlignConstants.RECOVERY_WORDS
 import io.github.gigioderico.tribuna.align.AlignConstants.SHORT_DISTANCE_TOKENS
 import java.util.Locale
@@ -26,14 +27,6 @@ class Aligner(
     private val forms: List<List<List<String>>> =
         tokens.map { token -> token.spoken.map { form -> form.flatMap(Normalizer::words) }.filter { it.isNotEmpty() } }
     private val weights: DoubleArray = DoubleArray(tokens.size) { tokens[it].weight.toDouble() }
-    private val sentenceStarts =
-        IntArray(tokens.size).apply {
-            var start = 0
-            tokens.forEachIndexed { index, token ->
-                if (token.sentenceStart) start = index
-                this[index] = start
-            }
-        }
 
     fun advance(
         state: AlignState,
@@ -128,34 +121,25 @@ class Aligner(
 
     private fun isDistinctive(word: String): Boolean = word !in AlignConstants.COMMON_WORDS && word != Similarity.UNKNOWN
 
-    /** TRD §Alinhamento 4: após uma falha, só aceita uma correspondência local inequívoca na mesma frase. */
+    /** TRD §Alinhamento 4: após uma falha, busca perto (k palavras) e até W (quatro palavras), só com candidato forte e único. */
     private fun recover(
         state: AlignState,
         window: IntRange,
         heard: List<String>,
     ): AlignState {
-        val phrase = sentenceStarts[state.cursor]
-        val matches = if (heard.size >= params.k) window.map { score(it, heard) } else emptyList()
-        val confident = matches.filter(::isStrong)
-        val sequence = confident.singleOrNull()
-        if (sequence != null && sentenceStarts[sequence.position] == phrase) {
-            val confirmsCursor = heard.size >= RECOVERY_WORDS && sequence.similarity == 1.0
-            if (sequence.position != state.cursor || confirmsCursor) return move(state, sequence, Move.Recovery)
-        }
-        val word = heard.last()
-        if (confident.isEmpty() && isDistinctive(word)) {
-            val single =
-                window.singleOrNull { position ->
-                    forms[position].any { it.size == 1 && it.single() == word }
-                }
-            if (single != null && single > state.highWater && sentenceStarts[single] == phrase) {
-                return move(state, Match(single, 1.0, 1.0), Move.Recovery)
-            }
-        }
         if (heard.size < params.k) return state.copy(lastMove = Move.Stay, score = 0.0)
-        val bestSequence = matches.maxOfOrNull { it.similarity } ?: 0.0
-        val bestRecent = if (heard.size > params.k) window.maxOfOrNull { score(it, heard.takeLast(params.k)).similarity } else null
-        return stayLost(state, max(bestSequence, bestRecent ?: 0.0))
+        val recent = heard.takeLast(params.k)
+        val near = window.map { score(it, recent) }
+        val local = near.filter(::isStrong).singleOrNull()
+        if (local != null && recent.any(::isDistinctive)) return move(state, local, Move.Recovery)
+
+        var ahead = emptyList<Match>()
+        if (heard.size >= RECOVERY_WORDS && heard.count(::isDistinctive) >= RECOVERY_DISTINCTIVE_WORDS) {
+            ahead = (window.first..minOf(state.cursor + params.window, tokens.lastIndex)).map { score(it, heard) }
+            val distant = ahead.filter(::isStrong).singleOrNull()
+            if (distant != null) return move(state, distant, Move.Recovery)
+        }
+        return stayLost(state, (near + ahead).maxOfOrNull { it.similarity } ?: 0.0)
     }
 
     /**

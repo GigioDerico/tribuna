@@ -37,3 +37,11 @@ data class PrompterUiState(
     val micLevel: Float = 0f,
     val micAvailable: Boolean = false,
 )
+
+/**
+ * Verdadeiro quando o preparo do reconhecimento de voz falhou: leitura parada, modo Voz e motor
+ * sem microfone disponível. A falha de captura não entra aqui, porque ela leva a leitura a
+ * `Paused`. Derivada de campos existentes, sem alterar a `data class` (spec 0010, AC12).
+ */
+val PrompterUiState.voicePrepareFailed: Boolean
+    get() = phase is ReadingPhase.Idle && mode == ScrollMode.Voice && !micAvailable

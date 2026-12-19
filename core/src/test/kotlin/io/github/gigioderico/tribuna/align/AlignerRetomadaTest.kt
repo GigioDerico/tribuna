@@ -3,10 +3,29 @@ package io.github.gigioderico.tribuna.align
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Random
 
 class AlignerRetomadaTest {
     private val t01 = TestTexts.tokens("T01")
     private val presets = listOf(AlignPresets.conservador, AlignPresets.normal, AlignPresets.agil)
+    private val perfisDoApp = PerfisDoApp.todos.values
+
+    /** Palavras sorteadas com semente fixa, todas diferentes e não comuns. */
+    private fun roteiroSemRepeticao(
+        size: Int,
+        fraseEm: Set<Int>,
+    ): List<Token> {
+        val random = Random(10)
+        return List(size) { i ->
+            val word = String(CharArray(10) { 'a' + random.nextInt(26) })
+            Token(i, i..i, listOf(listOf(word)), 1f, sentenceStart = i in fraseEm)
+        }
+    }
+
+    private fun falaTerminandoEm(
+        tokens: List<Token>,
+        end: Int,
+    ): List<String> = Speech.of(tokens, end - 3, end + 1).map { it.word }
 
     @Test
     fun fimDoRoteiroNaoMoveOCursorMesmoComCorrespondenciaRepetida() {
@@ -45,34 +64,131 @@ class AlignerRetomadaTest {
     }
 
     @Test
-    fun aposFalhaUmaPalavraDaMesmaFraseRetomaALeitura() {
+    fun aposFalhaUmaPalavraIsoladaNaoMoveOCursor() {
         val start = Speech.indexOf(t01, "Damos conselhos para um problema")
         for (params in presets) {
             val aligner = Aligner(t01, params)
             val lost = aligner.advance(aligner.reposition(start), List(params.k) { "[unk]" })
-            val resumed = aligner.advance(lost, listOf("problema"))
-            assertEquals(start + 4, resumed.cursor)
-            assertEquals(start + 4, resumed.highWater)
-            assertEquals(Move.Recovery, resumed.lastMove)
+            for (heard in listOf(listOf("problema"), List(3) { "[unk]" } + "problema")) {
+                val after = aligner.advance(lost, heard)
+                assertEquals(start, after.cursor)
+                assertEquals(start, after.highWater)
+                assertEquals(Move.Stay, after.lastMove)
+            }
         }
     }
 
+    /** AC6: k palavras na frase seguinte, terminando até no quinto token à frente. Só palavras comuns esperam (AC7). */
     @Test
-    fun aposFalhaOutraFraseProximaDependeDeToque() {
-        val start = Speech.indexOf(t01, "Damos conselhos para um problema") + 7
-        val next = start + 1
-        assertTrue(t01[next].sentenceStart)
-        for (params in presets) {
-            val aligner = Aligner(t01, params)
-            val lost = aligner.advance(aligner.reposition(start), List(params.k) { "[unk]" })
-            val batch = Speech.of(t01, next, next + params.k).map { it.word }
-            val after = aligner.advance(lost, batch)
-            assertEquals(start, after.cursor)
-            assertEquals(start, after.highWater)
-            assertEquals(Move.Stay, after.lastMove)
+    fun aposFalhaKPalavrasPertoRetomamNaFraseSeguinte() {
+        for (params in presets + perfisDoApp) {
+            for (end in listOf(10 + params.k, 15)) {
+                val tokens = roteiroSemRepeticao(size = 100, fraseEm = setOf(0, 11))
+                val aligner = Aligner(tokens, params)
+                val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
+                val after = aligner.advance(lost, falaTerminandoEm(tokens, end).takeLast(params.k))
+                assertEquals("$params até $end", end, after.cursor)
+                assertEquals(end, after.highWater)
+                assertEquals(Move.Recovery, after.lastMove)
 
-            val touched = aligner.reposition(next)
-            assertEquals(next + params.k - 1, aligner.advance(touched, batch).cursor)
+                val comuns = listOf("e", "o", "que", "de").take(params.k)
+                val soComuns =
+                    tokens.map {
+                        val posicao = it.index - (end - params.k + 1)
+                        if (posicao in comuns.indices) it.copy(spoken = listOf(listOf(comuns[posicao])), weight = 0.5f) else it
+                    }
+                val parado = Aligner(soComuns, params).advance(lost, comuns)
+                assertEquals("$params comuns até $end", 10, parado.cursor)
+                assertEquals(Move.Stay, parado.lastMove)
+            }
+        }
+    }
+
+    /** A busca até W começa em highWater − 3: a mesma sequência um token abaixo não move o cursor. */
+    @Test
+    fun aposFalhaRetomadaNaoRecuaAlemDeHighWaterMenos3() {
+        for (params in perfisDoApp) {
+            val tokens = roteiroSemRepeticao(size = 100, fraseEm = setOf(0))
+            val aligner = Aligner(tokens, params)
+            val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
+            assertEquals(7, aligner.advance(lost, falaTerminandoEm(tokens, 7)).cursor)
+            assertEquals(10, aligner.advance(lost, falaTerminandoEm(tokens, 6)).cursor)
+        }
+    }
+
+    /** AC5: a última palavra ouvida está exatamente em cursor + W; um token além, nem repetindo três vezes. */
+    @Test
+    fun aposFalhaQuatroPalavrasRetomamEmOutraFraseAteWENaoAlem() {
+        for (params in perfisDoApp) {
+            val tokens = roteiroSemRepeticao(size = 100, fraseEm = setOf(0, 20, 30))
+            val aligner = Aligner(tokens, params)
+            val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
+
+            val noLimite = aligner.advance(lost, falaTerminandoEm(tokens, 10 + params.window))
+            assertEquals(10 + params.window, noLimite.cursor)
+            assertEquals(Move.Recovery, noLimite.lastMove)
+
+            var alem = lost
+            repeat(3) {
+                alem = aligner.advance(alem, falaTerminandoEm(tokens, 11 + params.window))
+                assertEquals(10, alem.cursor)
+                assertEquals(10, alem.highWater)
+                assertEquals(Move.Stay, alem.lastMove)
+            }
+        }
+    }
+
+    /** AC5 e AC7: até W o mínimo é de quatro palavras. Três exatas de trecho único, além de 5 tokens, esperam; a quarta retoma. */
+    @Test
+    fun aposFalhaTresPalavrasExatasAteWNaoRetomamEQuartaRetoma() {
+        for (params in perfisDoApp) {
+            val tokens = roteiroSemRepeticao(size = 100, fraseEm = setOf(0, 20))
+            val aligner = Aligner(tokens, params)
+            val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
+            val quatro = falaTerminandoEm(tokens, 20)
+
+            val tres = aligner.advance(lost, quatro.takeLast(3))
+            assertEquals("$params, três palavras", 10, tres.cursor)
+            assertEquals(10, tres.highWater)
+            assertEquals(Move.Stay, tres.lastMove)
+
+            val retomada = aligner.advance(tres, quatro)
+            assertEquals("$params, quatro palavras", 20, retomada.cursor)
+            assertEquals(Move.Recovery, retomada.lastMove)
+        }
+    }
+
+    /** AC7: a mesma sequência de quatro palavras duas vezes até W não decide; a única cópia decide. */
+    @Test
+    fun aposFalhaSequenciaRepetidaAteWMantemOCursor() {
+        for (params in perfisDoApp) {
+            val unico = roteiroSemRepeticao(size = 100, fraseEm = setOf(0))
+            val repetido = unico.map { if (it.index in 27..30) it.copy(spoken = unico[it.index - 10].spoken) else it }
+            val heard = falaTerminandoEm(unico, 20)
+            for ((tokens, esperado) in listOf(unico to 20, repetido to 10)) {
+                val aligner = Aligner(tokens, params)
+                val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
+                assertEquals(esperado, aligner.advance(lost, heard).cursor)
+            }
+        }
+    }
+
+    /** AC7 e TRD §Alinhamento 4: até W são precisas duas palavras não comuns; com uma só, o cursor espera. */
+    @Test
+    fun aposFalhaPalavrasComunsNaoRetomamAteW() {
+        val comuns = listOf("e", "o", "que", "de")
+        for (params in perfisDoApp) {
+            for ((distintivas, esperado) in listOf(0 to 10, 1 to 10, 2 to 30)) {
+                val base = roteiroSemRepeticao(size = 100, fraseEm = setOf(0))
+                val tokens =
+                    base.map {
+                        val posicao = it.index - 27
+                        if (posicao in 0 until 4 - distintivas) it.copy(spoken = listOf(listOf(comuns[posicao])), weight = 0.5f) else it
+                    }
+                val aligner = Aligner(tokens, params)
+                val lost = aligner.advance(aligner.reposition(10), List(params.k) { "[unk]" })
+                assertEquals("$params, $distintivas distintivas", esperado, aligner.advance(lost, falaTerminandoEm(tokens, 30)).cursor)
+            }
         }
     }
 

@@ -41,12 +41,14 @@ class PrompterViewModel(
     private val tail = ArrayDeque<String>()
     private var timerJob: Job? = null
     private var appSettings = AppSettings()
+    private var startRequest = 0
+    private var finishJob: Job? = null
 
     init {
         viewModelScope.launch {
             settingsRepository.settings.collect { settings ->
                 appSettings = settings
-                updateAlignerParams()
+                rebuildAligner()
                 _uiState.update { current ->
                     current.copy(
                         targetMs = if (settings.targetTimeMinutes > 0) settings.targetTimeMinutes * 60 * 1000L else null,
@@ -81,20 +83,47 @@ class PrompterViewModel(
                 cursor = 0,
             )
         }
-        updateAlignerParams()
+        rebuildAligner()
+        alignState = AlignState(0, 0, 0, Move.Stay, 0.0)
+        reconciler.reset()
+        tail.clear()
     }
 
-    private fun updateAlignerParams() {
+    /** Recria o `Aligner` com os ajustes atuais, sem tocar a posição guardada em [alignState]. */
+    private fun rebuildAligner() {
         val tokens = _uiState.value.tokens
         val params = resolveSensitivityParams(appSettings.sensitivity)
         aligner = Aligner(tokens, params)
-        alignState = AlignState(0, 0, 0, Move.Stay, 0.0)
     }
 
+    /** Inicia a leitura na posição guardada; no último token, recomeça do início (spec 0010, AC9, AC10). */
     fun startReading() {
-        if (_uiState.value.mode == ScrollMode.Constant || speechEngine.state.value == EngineState.Ready) {
-            dispatch(ReadingEvent.Start)
+        val state = _uiState.value
+        startFrom(if (state.cursor >= state.tokens.lastIndex) 0 else state.cursor)
+    }
+
+    /** Reinicia do início: em `Finished` abre leitura nova; nas outras fases, reposiciona e retoma. */
+    fun restartReading() {
+        if (_uiState.value.phase is ReadingPhase.Finished) {
+            startFrom(0)
         } else {
+            reposition(0)
+            resumeReading()
+        }
+    }
+
+    /** Muda para o modo Constante e inicia, sem depender do motor de voz (spec 0010, AC12). */
+    fun startInConstantMode() {
+        changeMode(ScrollMode.Constant)
+        startReading()
+    }
+
+    private fun startFrom(tokenIndex: Int) {
+        val request = ++startRequest
+        if (_uiState.value.mode == ScrollMode.Constant || speechEngine.state.value == EngineState.Ready) {
+            dispatch(ReadingEvent.Start(tokenIndex))
+        } else {
+            // Não cancele: cancelar no meio de VoskEngine.prepare() deixa o motor em Preparing.
             viewModelScope.launch {
                 val currentState = speechEngine.state.value
                 if (currentState == EngineState.Idle || currentState == EngineState.Failed) {
@@ -103,8 +132,8 @@ class PrompterViewModel(
                 if (speechEngine.state.value == EngineState.Preparing) {
                     speechEngine.state.first { it != EngineState.Preparing }
                 }
-                if (speechEngine.state.value == EngineState.Ready) {
-                    dispatch(ReadingEvent.Start)
+                if (request == startRequest && speechEngine.state.value == EngineState.Ready) {
+                    dispatch(ReadingEvent.Start(tokenIndex))
                 }
             }
         }
@@ -127,6 +156,7 @@ class PrompterViewModel(
     }
 
     fun endReading() {
+        startRequest++
         dispatch(ReadingEvent.End)
     }
 
@@ -148,15 +178,19 @@ class PrompterViewModel(
         val current = _uiState.value
         val result = ReadingStateMachine.transition(current.phase, current.mode, event)
 
+        val reopening = event is ReadingEvent.Start && current.phase is ReadingPhase.Finished
         _uiState.update {
             it.copy(
                 phase = result.newPhase,
                 mode = result.newMode,
+                elapsedMs = if (reopening) 0L else it.elapsedMs,
+                warning = if (reopening) TimeWarning.None else it.warning,
             )
         }
 
         executeSideEffects(result.sideEffects)
         manageTimer(result.newPhase)
+        manageFinish()
     }
 
     private fun executeSideEffects(effects: List<SideEffect>) {
@@ -262,9 +296,30 @@ class PrompterViewModel(
             alignState = currentAligner.advance(alignState, tail.toList())
         }
         _uiState.update { it.copy(cursor = alignState.cursor) }
+        manageFinish()
+    }
 
-        if (alignState.cursor >= _uiState.value.tokens.size - 1 && _uiState.value.tokens.isNotEmpty()) {
-            finishReading()
+    /**
+     * No modo Voz, só encerra depois de [FINISH_DELAY_MS] com o cursor no último token. Uma fala
+     * nova não reinicia a contagem; qualquer saída da condição a cancela (spec 0010, AC15).
+     */
+    private fun manageFinish() {
+        val state = _uiState.value
+        val atEnd =
+            state.phase is ReadingPhase.Reading &&
+                state.mode == ScrollMode.Voice &&
+                state.tokens.isNotEmpty() &&
+                state.cursor >= state.tokens.lastIndex
+        if (!atEnd) {
+            finishJob?.cancel()
+            finishJob = null
+        } else if (finishJob == null) {
+            finishJob =
+                viewModelScope.launch {
+                    delay(FINISH_DELAY_MS)
+                    finishJob = null
+                    finishReading()
+                }
         }
     }
 
@@ -312,6 +367,8 @@ class PrompterViewModel(
     }
 
     companion object {
+        private const val FINISH_DELAY_MS = 2_000L
+
         /**
          * Parâmetros calibrados para fala natural contínua no celular Android.
          * Reduz a latência inicial para 2 palavras no modo Normal e tolera pequenas variações fonéticas.

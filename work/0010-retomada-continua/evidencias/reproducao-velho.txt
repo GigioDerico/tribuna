@@ -1,0 +1,630 @@
+LER cons T01-limpo.txt 100 2.6 6
+LER cons T01-snr15.txt 100 5.800000000000001 11
+LER cons T01-snr8.txt 100 12.0 21
+LER cons T02-limpo.txt 100 4.800000000000001 5
+LER cons T02-snr15.txt 100 5.2 5
+LER cons T02-snr8.txt 100 12.8 14
+LER cons T03-limpo.txt 100 1.8 4
+LER cons T03-snr15.txt 100 3.2 4
+LER cons T03-snr8.txt 100 7.0 13
+LER cons T04-limpo.txt 100 10.600000000000001 6
+LER cons T04-snr15.txt 100 12.200000000000001 7
+LER cons T04-snr8.txt 98 19.6 23
+LER cons T05-limpo.txt 100 7.0 6
+LER cons T05-snr15.txt 100 11.200000000000001 7
+LER cons T05-snr8.txt 100 15.4 14
+LER cons T06-limpo.txt 99 6.800000000000001 6
+LER cons T06-snr15.txt 100 7.2 13
+LER cons T06-snr8.txt 100 13.4 21
+LER cons T07-limpo.txt 100 13.600000000000001 6
+LER cons T07-snr15.txt 100 13.600000000000001 24
+LER cons T07-snr8.txt 100 13.4 21
+LER cons T08-limpo.txt 100 7.800000000000001 6
+LER cons T08-snr15.txt 100 7.800000000000001 12
+LER cons T08-snr8.txt 100 18.6 23
+LER cons T09-limpo.txt 100 3.8000000000000003 4
+LER cons T09-snr15.txt 100 8.200000000000001 10
+LER cons T09-snr8.txt 100 9.4 14
+LER cons T10-limpo.txt 99 8.4 6
+LER cons T10-snr15.txt 100 9.0 9
+LER cons T10-snr8.txt 100 10.200000000000001 20
+ALHEIO cons T01<-T02-limpo.txt@4 0 0
+ALHEIO cons T01<-T02-limpo.txt@2 0 0
+ALHEIO cons T01<-T02-snr15.txt@4 0 0
+ALHEIO cons T01<-T02-snr15.txt@2 0 0
+ALHEIO cons T01<-T02-snr8.txt@4 0 0
+ALHEIO cons T01<-T02-snr8.txt@2 0 0
+ALHEIO cons T01<-T03-limpo.txt@4 0 0
+ALHEIO cons T01<-T03-limpo.txt@2 4 4
+ALHEIO cons T01<-T03-snr15.txt@4 0 0
+ALHEIO cons T01<-T03-snr15.txt@2 0 0
+ALHEIO cons T01<-T03-snr8.txt@4 0 0
+ALHEIO cons T01<-T03-snr8.txt@2 0 0
+ALHEIO cons T01<-T09-limpo.txt@4 0 0
+ALHEIO cons T01<-T09-limpo.txt@2 0 0
+ALHEIO cons T01<-T09-snr15.txt@4 0 0
+ALHEIO cons T01<-T09-snr15.txt@2 0 0
+ALHEIO cons T01<-T09-snr8.txt@4 0 0
+ALHEIO cons T01<-T09-snr8.txt@2 0 0
+ALHEIO cons T02<-T01-limpo.txt@4 0 0
+ALHEIO cons T02<-T01-limpo.txt@2 0 0
+ALHEIO cons T02<-T01-snr15.txt@4 0 0
+ALHEIO cons T02<-T01-snr15.txt@2 0 0
+ALHEIO cons T02<-T01-snr8.txt@4 0 0
+ALHEIO cons T02<-T01-snr8.txt@2 0 0
+ALHEIO cons T02<-T03-limpo.txt@4 0 0
+ALHEIO cons T02<-T03-limpo.txt@2 0 0
+ALHEIO cons T02<-T03-snr15.txt@4 0 0
+ALHEIO cons T02<-T03-snr15.txt@2 0 0
+ALHEIO cons T02<-T03-snr8.txt@4 0 0
+ALHEIO cons T02<-T03-snr8.txt@2 0 0
+ALHEIO cons T02<-T04-limpo.txt@4 0 0
+ALHEIO cons T02<-T04-limpo.txt@2 0 0
+ALHEIO cons T02<-T04-snr15.txt@4 0 0
+ALHEIO cons T02<-T04-snr15.txt@2 0 0
+ALHEIO cons T02<-T04-snr8.txt@4 0 0
+ALHEIO cons T02<-T04-snr8.txt@2 0 0
+ALHEIO cons T02<-T05-limpo.txt@4 0 0
+ALHEIO cons T02<-T05-limpo.txt@2 0 0
+ALHEIO cons T02<-T05-snr15.txt@4 0 0
+ALHEIO cons T02<-T05-snr15.txt@2 0 0
+ALHEIO cons T02<-T05-snr8.txt@4 0 0
+ALHEIO cons T02<-T05-snr8.txt@2 0 0
+ALHEIO cons T02<-T06-limpo.txt@4 0 0
+ALHEIO cons T02<-T06-limpo.txt@2 0 0
+ALHEIO cons T02<-T06-snr15.txt@4 0 0
+ALHEIO cons T02<-T06-snr15.txt@2 0 0
+ALHEIO cons T02<-T06-snr8.txt@4 0 0
+ALHEIO cons T02<-T06-snr8.txt@2 4 4
+ALHEIO cons T02<-T07-limpo.txt@4 0 0
+ALHEIO cons T02<-T07-limpo.txt@2 0 0
+ALHEIO cons T02<-T07-snr15.txt@4 0 0
+ALHEIO cons T02<-T07-snr15.txt@2 0 0
+ALHEIO cons T02<-T07-snr8.txt@4 0 0
+ALHEIO cons T02<-T07-snr8.txt@2 0 0
+ALHEIO cons T02<-T08-limpo.txt@4 0 0
+ALHEIO cons T02<-T08-limpo.txt@2 0 0
+ALHEIO cons T02<-T08-snr15.txt@4 0 0
+ALHEIO cons T02<-T08-snr15.txt@2 0 0
+ALHEIO cons T02<-T08-snr8.txt@4 0 0
+ALHEIO cons T02<-T08-snr8.txt@2 0 0
+ALHEIO cons T02<-T09-limpo.txt@4 0 0
+ALHEIO cons T02<-T09-limpo.txt@2 0 0
+ALHEIO cons T02<-T09-snr15.txt@4 0 0
+ALHEIO cons T02<-T09-snr15.txt@2 0 0
+ALHEIO cons T02<-T09-snr8.txt@4 0 0
+ALHEIO cons T02<-T09-snr8.txt@2 0 0
+ALHEIO cons T02<-T10-limpo.txt@4 0 0
+ALHEIO cons T02<-T10-limpo.txt@2 0 0
+ALHEIO cons T02<-T10-snr15.txt@4 0 0
+ALHEIO cons T02<-T10-snr15.txt@2 2 2
+ALHEIO cons T02<-T10-snr8.txt@4 0 0
+ALHEIO cons T02<-T10-snr8.txt@2 2 2
+ALHEIO cons T03<-T01-limpo.txt@4 0 0
+ALHEIO cons T03<-T01-limpo.txt@2 2 3
+ALHEIO cons T03<-T01-snr15.txt@4 0 0
+ALHEIO cons T03<-T01-snr15.txt@2 2 3
+ALHEIO cons T03<-T01-snr8.txt@4 0 0
+ALHEIO cons T03<-T01-snr8.txt@2 5 4
+ALHEIO cons T03<-T02-limpo.txt@4 0 0
+ALHEIO cons T03<-T02-limpo.txt@2 0 0
+ALHEIO cons T03<-T02-snr15.txt@4 0 0
+ALHEIO cons T03<-T02-snr15.txt@2 0 0
+ALHEIO cons T03<-T02-snr8.txt@4 0 0
+ALHEIO cons T03<-T02-snr8.txt@2 0 0
+ALHEIO cons T03<-T04-limpo.txt@4 0 0
+ALHEIO cons T03<-T04-limpo.txt@2 5 3
+ALHEIO cons T03<-T04-snr15.txt@4 0 0
+ALHEIO cons T03<-T04-snr15.txt@2 3 3
+ALHEIO cons T03<-T04-snr8.txt@4 0 0
+ALHEIO cons T03<-T04-snr8.txt@2 5 3
+ALHEIO cons T03<-T05-limpo.txt@4 0 0
+ALHEIO cons T03<-T05-limpo.txt@2 2 3
+ALHEIO cons T03<-T05-snr15.txt@4 0 0
+ALHEIO cons T03<-T05-snr15.txt@2 2 3
+ALHEIO cons T03<-T05-snr8.txt@4 2 2
+ALHEIO cons T03<-T05-snr8.txt@2 2 5
+ALHEIO cons T03<-T06-limpo.txt@4 0 0
+ALHEIO cons T03<-T06-limpo.txt@2 2 3
+ALHEIO cons T03<-T06-snr15.txt@4 0 0
+ALHEIO cons T03<-T06-snr15.txt@2 2 5
+ALHEIO cons T03<-T06-snr8.txt@4 0 0
+ALHEIO cons T03<-T06-snr8.txt@2 5 3
+ALHEIO cons T03<-T07-limpo.txt@4 0 0
+ALHEIO cons T03<-T07-limpo.txt@2 2 3
+ALHEIO cons T03<-T07-snr15.txt@4 0 0
+ALHEIO cons T03<-T07-snr15.txt@2 2 3
+ALHEIO cons T03<-T07-snr8.txt@4 0 0
+ALHEIO cons T03<-T07-snr8.txt@2 2 5
+ALHEIO cons T03<-T08-limpo.txt@4 0 0
+ALHEIO cons T03<-T08-limpo.txt@2 2 3
+ALHEIO cons T03<-T08-snr15.txt@4 0 0
+ALHEIO cons T03<-T08-snr15.txt@2 2 5
+ALHEIO cons T03<-T08-snr8.txt@4 0 0
+ALHEIO cons T03<-T08-snr8.txt@2 2 3
+ALHEIO cons T03<-T09-limpo.txt@4 0 0
+ALHEIO cons T03<-T09-limpo.txt@2 0 0
+ALHEIO cons T03<-T09-snr15.txt@4 0 0
+ALHEIO cons T03<-T09-snr15.txt@2 0 0
+ALHEIO cons T03<-T09-snr8.txt@4 0 0
+ALHEIO cons T03<-T09-snr8.txt@2 0 0
+ALHEIO cons T03<-T10-limpo.txt@4 0 0
+ALHEIO cons T03<-T10-limpo.txt@2 3 3
+ALHEIO cons T03<-T10-snr15.txt@4 0 0
+ALHEIO cons T03<-T10-snr15.txt@2 3 3
+ALHEIO cons T03<-T10-snr8.txt@4 0 0
+ALHEIO cons T03<-T10-snr8.txt@2 5 3
+ALHEIO cons T09<-T01-limpo.txt@4 5 5
+ALHEIO cons T09<-T01-limpo.txt@2 1 1
+ALHEIO cons T09<-T01-snr15.txt@4 5 5
+ALHEIO cons T09<-T01-snr15.txt@2 1 1
+ALHEIO cons T09<-T01-snr8.txt@4 5 5
+ALHEIO cons T09<-T01-snr8.txt@2 0 0
+ALHEIO cons T09<-T02-limpo.txt@4 5 5
+ALHEIO cons T09<-T02-limpo.txt@2 0 0
+ALHEIO cons T09<-T02-snr15.txt@4 0 0
+ALHEIO cons T09<-T02-snr15.txt@2 0 0
+ALHEIO cons T09<-T02-snr8.txt@4 0 0
+ALHEIO cons T09<-T02-snr8.txt@2 0 0
+ALHEIO cons T09<-T03-limpo.txt@4 5 5
+ALHEIO cons T09<-T03-limpo.txt@2 0 0
+ALHEIO cons T09<-T03-snr15.txt@4 5 5
+ALHEIO cons T09<-T03-snr15.txt@2 0 0
+ALHEIO cons T09<-T03-snr8.txt@4 5 5
+ALHEIO cons T09<-T03-snr8.txt@2 0 0
+ALHEIO cons T09<-T04-limpo.txt@4 5 4
+ALHEIO cons T09<-T04-limpo.txt@2 1 1
+ALHEIO cons T09<-T04-snr15.txt@4 5 5
+ALHEIO cons T09<-T04-snr15.txt@2 1 1
+ALHEIO cons T09<-T04-snr8.txt@4 5 5
+ALHEIO cons T09<-T04-snr8.txt@2 1 1
+ALHEIO cons T09<-T05-limpo.txt@4 5 5
+ALHEIO cons T09<-T05-limpo.txt@2 1 1
+ALHEIO cons T09<-T05-snr15.txt@4 5 5
+ALHEIO cons T09<-T05-snr15.txt@2 1 1
+ALHEIO cons T09<-T05-snr8.txt@4 5 5
+ALHEIO cons T09<-T05-snr8.txt@2 1 1
+ALHEIO cons T09<-T06-limpo.txt@4 5 5
+ALHEIO cons T09<-T06-limpo.txt@2 1 1
+ALHEIO cons T09<-T06-snr15.txt@4 5 5
+ALHEIO cons T09<-T06-snr15.txt@2 1 1
+ALHEIO cons T09<-T06-snr8.txt@4 5 5
+ALHEIO cons T09<-T06-snr8.txt@2 1 1
+ALHEIO cons T09<-T07-limpo.txt@4 5 5
+ALHEIO cons T09<-T07-limpo.txt@2 1 1
+ALHEIO cons T09<-T07-snr15.txt@4 5 5
+ALHEIO cons T09<-T07-snr15.txt@2 1 1
+ALHEIO cons T09<-T07-snr8.txt@4 5 5
+ALHEIO cons T09<-T07-snr8.txt@2 1 1
+ALHEIO cons T09<-T08-limpo.txt@4 5 5
+ALHEIO cons T09<-T08-limpo.txt@2 1 1
+ALHEIO cons T09<-T08-snr15.txt@4 5 5
+ALHEIO cons T09<-T08-snr15.txt@2 1 1
+ALHEIO cons T09<-T08-snr8.txt@4 5 5
+ALHEIO cons T09<-T08-snr8.txt@2 0 0
+ALHEIO cons T09<-T10-limpo.txt@4 5 5
+ALHEIO cons T09<-T10-limpo.txt@2 1 1
+ALHEIO cons T09<-T10-snr15.txt@4 5 5
+ALHEIO cons T09<-T10-snr15.txt@2 1 1
+ALHEIO cons T09<-T10-snr8.txt@4 5 5
+ALHEIO cons T09<-T10-snr8.txt@2 1 1
+LER norm T01-limpo.txt 100 8.8 33
+LER norm T01-snr15.txt 100 8.8 33
+LER norm T01-snr8.txt 100 4.4 9
+LER norm T02-limpo.txt 100 4.2 8
+LER norm T02-snr15.txt 100 5.2 9
+LER norm T02-snr8.txt 100 13.8 15
+LER norm T03-limpo.txt 100 1.8 4
+LER norm T03-snr15.txt 100 2.2 4
+LER norm T03-snr8.txt 100 3.6 8
+LER norm T04-limpo.txt 100 29.200000000000003 38
+LER norm T04-snr15.txt 100 18.400000000000002 38
+LER norm T04-snr8.txt 98 8.0 9
+LER norm T05-limpo.txt 100 25.400000000000002 33
+LER norm T05-snr15.txt 100 25.6 33
+LER norm T05-snr8.txt 100 25.400000000000002 33
+LER norm T06-limpo.txt 99 8.8 33
+LER norm T06-snr15.txt 100 8.6 33
+LER norm T06-snr8.txt 100 11.0 33
+LER norm T07-limpo.txt 100 13.600000000000001 33
+LER norm T07-snr15.txt 100 13.200000000000001 33
+LER norm T07-snr8.txt 100 12.8 33
+LER norm T08-limpo.txt 100 14.8 33
+LER norm T08-snr15.txt 100 14.600000000000001 33
+LER norm T08-snr8.txt 100 14.600000000000001 33
+LER norm T09-limpo.txt 100 3.8000000000000003 4
+LER norm T09-snr15.txt 100 5.2 5
+LER norm T09-snr8.txt 100 8.200000000000001 10
+LER norm T10-limpo.txt 99 8.4 6
+LER norm T10-snr15.txt 100 8.8 8
+LER norm T10-snr8.txt 100 8.8 8
+ALHEIO norm T01<-T02-limpo.txt@4 -1 0
+ALHEIO norm T01<-T02-limpo.txt@2 2 3
+ALHEIO norm T01<-T02-snr15.txt@4 0 0
+ALHEIO norm T01<-T02-snr15.txt@2 2 4
+ALHEIO norm T01<-T02-snr8.txt@4 43 44
+ALHEIO norm T01<-T02-snr8.txt@2 8 4
+ALHEIO norm T01<-T03-limpo.txt@4 62 39
+ALHEIO norm T01<-T03-limpo.txt@2 8 4
+ALHEIO norm T01<-T03-snr15.txt@4 62 39
+ALHEIO norm T01<-T03-snr15.txt@2 8 4
+ALHEIO norm T01<-T03-snr8.txt@4 62 45
+ALHEIO norm T01<-T03-snr8.txt@2 8 4
+ALHEIO norm T01<-T09-limpo.txt@4 -1 0
+ALHEIO norm T01<-T09-limpo.txt@2 8 8
+ALHEIO norm T01<-T09-snr15.txt@4 -1 0
+ALHEIO norm T01<-T09-snr15.txt@2 8 8
+ALHEIO norm T01<-T09-snr8.txt@4 -1 0
+ALHEIO norm T01<-T09-snr8.txt@2 8 8
+ALHEIO norm T02<-T01-limpo.txt@4 36 18
+ALHEIO norm T02<-T01-limpo.txt@2 38 30
+ALHEIO norm T02<-T01-snr15.txt@4 36 32
+ALHEIO norm T02<-T01-snr15.txt@2 38 27
+ALHEIO norm T02<-T01-snr8.txt@4 7 4
+ALHEIO norm T02<-T01-snr8.txt@2 33 27
+ALHEIO norm T02<-T03-limpo.txt@4 77 32
+ALHEIO norm T02<-T03-limpo.txt@2 48 30
+ALHEIO norm T02<-T03-snr15.txt@4 81 32
+ALHEIO norm T02<-T03-snr15.txt@2 52 30
+ALHEIO norm T02<-T03-snr8.txt@4 77 32
+ALHEIO norm T02<-T03-snr8.txt@2 48 30
+ALHEIO norm T02<-T04-limpo.txt@4 67 42
+ALHEIO norm T02<-T04-limpo.txt@2 38 30
+ALHEIO norm T02<-T04-snr15.txt@4 41 28
+ALHEIO norm T02<-T04-snr15.txt@2 38 30
+ALHEIO norm T02<-T04-snr8.txt@4 36 32
+ALHEIO norm T02<-T04-snr8.txt@2 38 18
+ALHEIO norm T02<-T05-limpo.txt@4 32 18
+ALHEIO norm T02<-T05-limpo.txt@2 33 30
+ALHEIO norm T02<-T05-snr15.txt@4 32 32
+ALHEIO norm T02<-T05-snr15.txt@2 33 30
+ALHEIO norm T02<-T05-snr8.txt@4 62 32
+ALHEIO norm T02<-T05-snr8.txt@2 33 18
+ALHEIO norm T02<-T06-limpo.txt@4 36 18
+ALHEIO norm T02<-T06-limpo.txt@2 38 30
+ALHEIO norm T02<-T06-snr15.txt@4 51 32
+ALHEIO norm T02<-T06-snr15.txt@2 33 27
+ALHEIO norm T02<-T06-snr8.txt@4 36 30
+ALHEIO norm T02<-T06-snr8.txt@2 33 27
+ALHEIO norm T02<-T07-limpo.txt@4 36 18
+ALHEIO norm T02<-T07-limpo.txt@2 38 30
+ALHEIO norm T02<-T07-snr15.txt@4 36 32
+ALHEIO norm T02<-T07-snr15.txt@2 33 27
+ALHEIO norm T02<-T07-snr8.txt@4 51 32
+ALHEIO norm T02<-T07-snr8.txt@2 33 27
+ALHEIO norm T02<-T08-limpo.txt@4 32 15
+ALHEIO norm T02<-T08-limpo.txt@2 38 30
+ALHEIO norm T02<-T08-snr15.txt@4 36 32
+ALHEIO norm T02<-T08-snr15.txt@2 38 27
+ALHEIO norm T02<-T08-snr8.txt@4 33 32
+ALHEIO norm T02<-T08-snr8.txt@2 38 27
+ALHEIO norm T02<-T09-limpo.txt@4 21 21
+ALHEIO norm T02<-T09-limpo.txt@2 2 2
+ALHEIO norm T02<-T09-snr15.txt@4 20 21
+ALHEIO norm T02<-T09-snr15.txt@2 2 2
+ALHEIO norm T02<-T09-snr8.txt@4 0 0
+ALHEIO norm T02<-T09-snr8.txt@2 2 2
+ALHEIO norm T02<-T10-limpo.txt@4 36 18
+ALHEIO norm T02<-T10-limpo.txt@2 38 30
+ALHEIO norm T02<-T10-snr15.txt@4 31 27
+ALHEIO norm T02<-T10-snr15.txt@2 33 30
+ALHEIO norm T02<-T10-snr8.txt@4 49 27
+ALHEIO norm T02<-T10-snr8.txt@2 33 27
+ALHEIO norm T03<-T01-limpo.txt@4 42 26
+ALHEIO norm T03<-T01-limpo.txt@2 44 41
+ALHEIO norm T03<-T01-snr15.txt@4 42 26
+ALHEIO norm T03<-T01-snr15.txt@2 44 41
+ALHEIO norm T03<-T01-snr8.txt@4 66 42
+ALHEIO norm T03<-T01-snr8.txt@2 44 42
+ALHEIO norm T03<-T02-limpo.txt@4 1 1
+ALHEIO norm T03<-T02-limpo.txt@2 4 4
+ALHEIO norm T03<-T02-snr15.txt@4 1 1
+ALHEIO norm T03<-T02-snr15.txt@2 2 4
+ALHEIO norm T03<-T02-snr8.txt@4 19 17
+ALHEIO norm T03<-T02-snr8.txt@2 2 4
+ALHEIO norm T03<-T04-limpo.txt@4 42 28
+ALHEIO norm T03<-T04-limpo.txt@2 44 41
+ALHEIO norm T03<-T04-snr15.txt@4 42 26
+ALHEIO norm T03<-T04-snr15.txt@2 43 42
+ALHEIO norm T03<-T04-snr8.txt@4 42 25
+ALHEIO norm T03<-T04-snr8.txt@2 44 42
+ALHEIO norm T03<-T05-limpo.txt@4 66 42
+ALHEIO norm T03<-T05-limpo.txt@2 44 24
+ALHEIO norm T03<-T05-snr15.txt@4 66 42
+ALHEIO norm T03<-T05-snr15.txt@2 44 24
+ALHEIO norm T03<-T05-snr8.txt@4 42 28
+ALHEIO norm T03<-T05-snr8.txt@2 44 42
+ALHEIO norm T03<-T06-limpo.txt@4 42 26
+ALHEIO norm T03<-T06-limpo.txt@2 44 41
+ALHEIO norm T03<-T06-snr15.txt@4 42 28
+ALHEIO norm T03<-T06-snr15.txt@2 44 42
+ALHEIO norm T03<-T06-snr8.txt@4 54 26
+ALHEIO norm T03<-T06-snr8.txt@2 44 42
+ALHEIO norm T03<-T07-limpo.txt@4 42 26
+ALHEIO norm T03<-T07-limpo.txt@2 44 41
+ALHEIO norm T03<-T07-snr15.txt@4 42 28
+ALHEIO norm T03<-T07-snr15.txt@2 44 41
+ALHEIO norm T03<-T07-snr8.txt@4 54 37
+ALHEIO norm T03<-T07-snr8.txt@2 44 41
+ALHEIO norm T03<-T08-limpo.txt@4 42 26
+ALHEIO norm T03<-T08-limpo.txt@2 44 39
+ALHEIO norm T03<-T08-snr15.txt@4 42 28
+ALHEIO norm T03<-T08-snr15.txt@2 44 42
+ALHEIO norm T03<-T08-snr8.txt@4 54 18
+ALHEIO norm T03<-T08-snr8.txt@2 44 42
+ALHEIO norm T03<-T09-limpo.txt@4 42 42
+ALHEIO norm T03<-T09-limpo.txt@2 20 20
+ALHEIO norm T03<-T09-snr15.txt@4 42 42
+ALHEIO norm T03<-T09-snr15.txt@2 20 20
+ALHEIO norm T03<-T09-snr8.txt@4 42 42
+ALHEIO norm T03<-T09-snr8.txt@2 20 20
+ALHEIO norm T03<-T10-limpo.txt@4 42 27
+ALHEIO norm T03<-T10-limpo.txt@2 44 41
+ALHEIO norm T03<-T10-snr15.txt@4 42 25
+ALHEIO norm T03<-T10-snr15.txt@2 43 42
+ALHEIO norm T03<-T10-snr8.txt@4 52 25
+ALHEIO norm T03<-T10-snr8.txt@2 44 42
+ALHEIO norm T09<-T01-limpo.txt@4 5 4
+ALHEIO norm T09<-T01-limpo.txt@2 6 5
+ALHEIO norm T09<-T01-snr15.txt@4 5 4
+ALHEIO norm T09<-T01-snr15.txt@2 6 5
+ALHEIO norm T09<-T01-snr8.txt@4 5 5
+ALHEIO norm T09<-T01-snr8.txt@2 7 4
+ALHEIO norm T09<-T02-limpo.txt@4 4 5
+ALHEIO norm T09<-T02-limpo.txt@2 2 5
+ALHEIO norm T09<-T02-snr15.txt@4 4 6
+ALHEIO norm T09<-T02-snr15.txt@2 20 18
+ALHEIO norm T09<-T02-snr8.txt@4 35 31
+ALHEIO norm T09<-T02-snr8.txt@2 20 19
+ALHEIO norm T09<-T03-limpo.txt@4 5 5
+ALHEIO norm T09<-T03-limpo.txt@2 9 4
+ALHEIO norm T09<-T03-snr15.txt@4 5 5
+ALHEIO norm T09<-T03-snr15.txt@2 9 4
+ALHEIO norm T09<-T03-snr8.txt@4 5 5
+ALHEIO norm T09<-T03-snr8.txt@2 9 4
+ALHEIO norm T09<-T04-limpo.txt@4 5 4
+ALHEIO norm T09<-T04-limpo.txt@2 24 20
+ALHEIO norm T09<-T04-snr15.txt@4 5 5
+ALHEIO norm T09<-T04-snr15.txt@2 1 1
+ALHEIO norm T09<-T04-snr8.txt@4 5 3
+ALHEIO norm T09<-T04-snr8.txt@2 1 2
+ALHEIO norm T09<-T05-limpo.txt@4 5 4
+ALHEIO norm T09<-T05-limpo.txt@2 6 5
+ALHEIO norm T09<-T05-snr15.txt@4 5 4
+ALHEIO norm T09<-T05-snr15.txt@2 6 5
+ALHEIO norm T09<-T05-snr8.txt@4 5 4
+ALHEIO norm T09<-T05-snr8.txt@2 9 4
+ALHEIO norm T09<-T06-limpo.txt@4 5 4
+ALHEIO norm T09<-T06-limpo.txt@2 6 5
+ALHEIO norm T09<-T06-snr15.txt@4 5 5
+ALHEIO norm T09<-T06-snr15.txt@2 6 5
+ALHEIO norm T09<-T06-snr8.txt@4 5 5
+ALHEIO norm T09<-T06-snr8.txt@2 6 5
+ALHEIO norm T09<-T07-limpo.txt@4 5 4
+ALHEIO norm T09<-T07-limpo.txt@2 6 5
+ALHEIO norm T09<-T07-snr15.txt@4 5 4
+ALHEIO norm T09<-T07-snr15.txt@2 1 2
+ALHEIO norm T09<-T07-snr8.txt@4 5 5
+ALHEIO norm T09<-T07-snr8.txt@2 9 5
+ALHEIO norm T09<-T08-limpo.txt@4 5 4
+ALHEIO norm T09<-T08-limpo.txt@2 6 5
+ALHEIO norm T09<-T08-snr15.txt@4 5 5
+ALHEIO norm T09<-T08-snr15.txt@2 6 5
+ALHEIO norm T09<-T08-snr8.txt@4 5 4
+ALHEIO norm T09<-T08-snr8.txt@2 9 4
+ALHEIO norm T09<-T10-limpo.txt@4 5 4
+ALHEIO norm T09<-T10-limpo.txt@2 1 1
+ALHEIO norm T09<-T10-snr15.txt@4 5 4
+ALHEIO norm T09<-T10-snr15.txt@2 1 1
+ALHEIO norm T09<-T10-snr8.txt@4 5 4
+ALHEIO norm T09<-T10-snr8.txt@2 1 4
+LER agil T01-limpo.txt 100 8.8 33
+LER agil T01-snr15.txt 100 15.8 35
+LER agil T01-snr8.txt 100 4.4 9
+LER agil T02-limpo.txt 100 4.2 8
+LER agil T02-snr15.txt 100 5.2 9
+LER agil T02-snr8.txt 100 27.8 53
+LER agil T03-limpo.txt 100 1.8 3
+LER agil T03-snr15.txt 100 2.2 4
+LER agil T03-snr8.txt 100 3.0 5
+LER agil T04-limpo.txt 100 29.200000000000003 39
+LER agil T04-snr15.txt 100 18.400000000000002 39
+LER agil T04-snr8.txt 100 8.0 9
+LER agil T05-limpo.txt 100 15.8 50
+LER agil T05-snr15.txt 100 15.8 50
+LER agil T05-snr8.txt 100 17.6 47
+LER agil T06-limpo.txt 99 8.8 33
+LER agil T06-snr15.txt 100 8.6 33
+LER agil T06-snr8.txt 100 11.0 33
+LER agil T07-limpo.txt 100 13.600000000000001 33
+LER agil T07-snr15.txt 100 15.8 37
+LER agil T07-snr8.txt 100 12.8 33
+LER agil T08-limpo.txt 100 29.200000000000003 57
+LER agil T08-snr15.txt 100 32.800000000000004 57
+LER agil T08-snr8.txt 100 8.6 33
+LER agil T09-limpo.txt 100 3.8000000000000003 4
+LER agil T09-snr15.txt 100 5.2 5
+LER agil T09-snr8.txt 100 8.200000000000001 10
+LER agil T10-limpo.txt 99 8.4 4
+LER agil T10-snr15.txt 100 18.2 35
+LER agil T10-snr8.txt 100 8.8 8
+ALHEIO agil T01<-T02-limpo.txt@4 61 53
+ALHEIO agil T01<-T02-limpo.txt@2 45 45
+ALHEIO agil T01<-T02-snr15.txt@4 -2 1
+ALHEIO agil T01<-T02-snr15.txt@2 87 41
+ALHEIO agil T01<-T02-snr8.txt@4 43 44
+ALHEIO agil T01<-T02-snr8.txt@2 8 4
+ALHEIO agil T01<-T03-limpo.txt@4 62 25
+ALHEIO agil T01<-T03-limpo.txt@2 8 4
+ALHEIO agil T01<-T03-snr15.txt@4 62 25
+ALHEIO agil T01<-T03-snr15.txt@2 8 4
+ALHEIO agil T01<-T03-snr8.txt@4 62 54
+ALHEIO agil T01<-T03-snr8.txt@2 8 4
+ALHEIO agil T01<-T09-limpo.txt@4 -1 0
+ALHEIO agil T01<-T09-limpo.txt@2 8 8
+ALHEIO agil T01<-T09-snr15.txt@4 -1 0
+ALHEIO agil T01<-T09-snr15.txt@2 8 8
+ALHEIO agil T01<-T09-snr8.txt@4 -1 0
+ALHEIO agil T01<-T09-snr8.txt@2 8 8
+ALHEIO agil T02<-T01-limpo.txt@4 67 52
+ALHEIO agil T02<-T01-limpo.txt@2 38 28
+ALHEIO agil T02<-T01-snr15.txt@4 36 32
+ALHEIO agil T02<-T01-snr15.txt@2 38 27
+ALHEIO agil T02<-T01-snr8.txt@4 67 59
+ALHEIO agil T02<-T01-snr8.txt@2 38 27
+ALHEIO agil T02<-T03-limpo.txt@4 85 32
+ALHEIO agil T02<-T03-limpo.txt@2 56 31
+ALHEIO agil T02<-T03-snr15.txt@4 81 32
+ALHEIO agil T02<-T03-snr15.txt@2 52 31
+ALHEIO agil T02<-T03-snr8.txt@4 81 32
+ALHEIO agil T02<-T03-snr8.txt@2 52 31
+ALHEIO agil T02<-T04-limpo.txt@4 67 42
+ALHEIO agil T02<-T04-limpo.txt@2 38 28
+ALHEIO agil T02<-T04-snr15.txt@4 67 59
+ALHEIO agil T02<-T04-snr15.txt@2 52 42
+ALHEIO agil T02<-T04-snr8.txt@4 67 47
+ALHEIO agil T02<-T04-snr8.txt@2 38 16
+ALHEIO agil T02<-T05-limpo.txt@4 62 52
+ALHEIO agil T02<-T05-limpo.txt@2 33 28
+ALHEIO agil T02<-T05-snr15.txt@4 62 58
+ALHEIO agil T02<-T05-snr15.txt@2 55 42
+ALHEIO agil T02<-T05-snr8.txt@4 62 47
+ALHEIO agil T02<-T05-snr8.txt@2 33 18
+ALHEIO agil T02<-T06-limpo.txt@4 67 52
+ALHEIO agil T02<-T06-limpo.txt@2 38 28
+ALHEIO agil T02<-T06-snr15.txt@4 49 32
+ALHEIO agil T02<-T06-snr15.txt@2 52 42
+ALHEIO agil T02<-T06-snr8.txt@4 41 30
+ALHEIO agil T02<-T06-snr8.txt@2 33 27
+ALHEIO agil T02<-T07-limpo.txt@4 67 52
+ALHEIO agil T02<-T07-limpo.txt@2 38 28
+ALHEIO agil T02<-T07-snr15.txt@4 32 32
+ALHEIO agil T02<-T07-snr15.txt@2 53 42
+ALHEIO agil T02<-T07-snr8.txt@4 49 32
+ALHEIO agil T02<-T07-snr8.txt@2 33 27
+ALHEIO agil T02<-T08-limpo.txt@4 67 52
+ALHEIO agil T02<-T08-limpo.txt@2 38 28
+ALHEIO agil T02<-T08-snr15.txt@4 32 32
+ALHEIO agil T02<-T08-snr15.txt@2 38 27
+ALHEIO agil T02<-T08-snr8.txt@4 41 32
+ALHEIO agil T02<-T08-snr8.txt@2 38 27
+ALHEIO agil T02<-T09-limpo.txt@4 26 21
+ALHEIO agil T02<-T09-limpo.txt@2 2 2
+ALHEIO agil T02<-T09-snr15.txt@4 26 21
+ALHEIO agil T02<-T09-snr15.txt@2 2 2
+ALHEIO agil T02<-T09-snr8.txt@4 0 0
+ALHEIO agil T02<-T09-snr8.txt@2 2 2
+ALHEIO agil T02<-T10-limpo.txt@4 67 52
+ALHEIO agil T02<-T10-limpo.txt@2 38 28
+ALHEIO agil T02<-T10-snr15.txt@4 62 58
+ALHEIO agil T02<-T10-snr15.txt@2 33 28
+ALHEIO agil T02<-T10-snr8.txt@4 62 58
+ALHEIO agil T02<-T10-snr8.txt@2 33 27
+ALHEIO agil T03<-T01-limpo.txt@4 54 26
+ALHEIO agil T03<-T01-limpo.txt@2 44 41
+ALHEIO agil T03<-T01-snr15.txt@4 54 26
+ALHEIO agil T03<-T01-snr15.txt@2 44 41
+ALHEIO agil T03<-T01-snr8.txt@4 63 42
+ALHEIO agil T03<-T01-snr8.txt@2 41 40
+ALHEIO agil T03<-T02-limpo.txt@4 51 50
+ALHEIO agil T03<-T02-limpo.txt@2 29 16
+ALHEIO agil T03<-T02-snr15.txt@4 51 50
+ALHEIO agil T03<-T02-snr15.txt@2 29 25
+ALHEIO agil T03<-T02-snr8.txt@4 51 33
+ALHEIO agil T03<-T02-snr8.txt@2 29 27
+ALHEIO agil T03<-T04-limpo.txt@4 54 22
+ALHEIO agil T03<-T04-limpo.txt@2 44 39
+ALHEIO agil T03<-T04-snr15.txt@4 54 20
+ALHEIO agil T03<-T04-snr15.txt@2 43 41
+ALHEIO agil T03<-T04-snr8.txt@4 57 26
+ALHEIO agil T03<-T04-snr8.txt@2 44 39
+ALHEIO agil T03<-T05-limpo.txt@4 66 42
+ALHEIO agil T03<-T05-limpo.txt@2 44 24
+ALHEIO agil T03<-T05-snr15.txt@4 66 42
+ALHEIO agil T03<-T05-snr15.txt@2 44 24
+ALHEIO agil T03<-T05-snr8.txt@4 54 31
+ALHEIO agil T03<-T05-snr8.txt@2 44 41
+ALHEIO agil T03<-T06-limpo.txt@4 54 26
+ALHEIO agil T03<-T06-limpo.txt@2 44 41
+ALHEIO agil T03<-T06-snr15.txt@4 54 28
+ALHEIO agil T03<-T06-snr15.txt@2 44 41
+ALHEIO agil T03<-T06-snr8.txt@4 54 26
+ALHEIO agil T03<-T06-snr8.txt@2 44 41
+ALHEIO agil T03<-T07-limpo.txt@4 54 26
+ALHEIO agil T03<-T07-limpo.txt@2 44 41
+ALHEIO agil T03<-T07-snr15.txt@4 42 28
+ALHEIO agil T03<-T07-snr15.txt@2 44 41
+ALHEIO agil T03<-T07-snr8.txt@4 54 31
+ALHEIO agil T03<-T07-snr8.txt@2 44 41
+ALHEIO agil T03<-T08-limpo.txt@4 57 26
+ALHEIO agil T03<-T08-limpo.txt@2 44 39
+ALHEIO agil T03<-T08-snr15.txt@4 54 28
+ALHEIO agil T03<-T08-snr15.txt@2 44 41
+ALHEIO agil T03<-T08-snr8.txt@4 66 48
+ALHEIO agil T03<-T08-snr8.txt@2 44 41
+ALHEIO agil T03<-T09-limpo.txt@4 42 42
+ALHEIO agil T03<-T09-limpo.txt@2 20 20
+ALHEIO agil T03<-T09-snr15.txt@4 42 42
+ALHEIO agil T03<-T09-snr15.txt@2 20 20
+ALHEIO agil T03<-T09-snr8.txt@4 42 42
+ALHEIO agil T03<-T09-snr8.txt@2 20 20
+ALHEIO agil T03<-T10-limpo.txt@4 42 26
+ALHEIO agil T03<-T10-limpo.txt@2 44 39
+ALHEIO agil T03<-T10-snr15.txt@4 57 24
+ALHEIO agil T03<-T10-snr15.txt@2 43 39
+ALHEIO agil T03<-T10-snr8.txt@4 54 25
+ALHEIO agil T03<-T10-snr8.txt@2 44 41
+ALHEIO agil T09<-T01-limpo.txt@4 5 5
+ALHEIO agil T09<-T01-limpo.txt@2 6 5
+ALHEIO agil T09<-T01-snr15.txt@4 5 5
+ALHEIO agil T09<-T01-snr15.txt@2 9 5
+ALHEIO agil T09<-T01-snr8.txt@4 5 4
+ALHEIO agil T09<-T01-snr8.txt@2 0 2
+ALHEIO agil T09<-T02-limpo.txt@4 4 5
+ALHEIO agil T09<-T02-limpo.txt@2 23 19
+ALHEIO agil T09<-T02-snr15.txt@4 8 6
+ALHEIO agil T09<-T02-snr15.txt@2 20 18
+ALHEIO agil T09<-T02-snr8.txt@4 35 31
+ALHEIO agil T09<-T02-snr8.txt@2 20 19
+ALHEIO agil T09<-T03-limpo.txt@4 5 5
+ALHEIO agil T09<-T03-limpo.txt@2 9 4
+ALHEIO agil T09<-T03-snr15.txt@4 5 5
+ALHEIO agil T09<-T03-snr15.txt@2 9 4
+ALHEIO agil T09<-T03-snr8.txt@4 5 5
+ALHEIO agil T09<-T03-snr8.txt@2 9 4
+ALHEIO agil T09<-T04-limpo.txt@4 5 5
+ALHEIO agil T09<-T04-limpo.txt@2 26 20
+ALHEIO agil T09<-T04-snr15.txt@4 5 5
+ALHEIO agil T09<-T04-snr15.txt@2 9 5
+ALHEIO agil T09<-T04-snr8.txt@4 5 3
+ALHEIO agil T09<-T04-snr8.txt@2 9 5
+ALHEIO agil T09<-T05-limpo.txt@4 5 5
+ALHEIO agil T09<-T05-limpo.txt@2 6 5
+ALHEIO agil T09<-T05-snr15.txt@4 5 5
+ALHEIO agil T09<-T05-snr15.txt@2 6 5
+ALHEIO agil T09<-T05-snr8.txt@4 5 4
+ALHEIO agil T09<-T05-snr8.txt@2 1 3
+ALHEIO agil T09<-T06-limpo.txt@4 5 5
+ALHEIO agil T09<-T06-limpo.txt@2 6 5
+ALHEIO agil T09<-T06-snr15.txt@4 5 5
+ALHEIO agil T09<-T06-snr15.txt@2 6 5
+ALHEIO agil T09<-T06-snr8.txt@4 5 5
+ALHEIO agil T09<-T06-snr8.txt@2 6 5
+ALHEIO agil T09<-T07-limpo.txt@4 5 5
+ALHEIO agil T09<-T07-limpo.txt@2 6 5
+ALHEIO agil T09<-T07-snr15.txt@4 5 5
+ALHEIO agil T09<-T07-snr15.txt@2 20 5
+ALHEIO agil T09<-T07-snr8.txt@4 5 5
+ALHEIO agil T09<-T07-snr8.txt@2 1 4
+ALHEIO agil T09<-T08-limpo.txt@4 5 5
+ALHEIO agil T09<-T08-limpo.txt@2 6 5
+ALHEIO agil T09<-T08-snr15.txt@4 5 5
+ALHEIO agil T09<-T08-snr15.txt@2 6 5
+ALHEIO agil T09<-T08-snr8.txt@4 5 5
+ALHEIO agil T09<-T08-snr8.txt@2 9 4
+ALHEIO agil T09<-T10-limpo.txt@4 5 5
+ALHEIO agil T09<-T10-limpo.txt@2 9 5
+ALHEIO agil T09<-T10-snr15.txt@4 5 5
+ALHEIO agil T09<-T10-snr15.txt@2 9 5
+ALHEIO agil T09<-T10-snr8.txt@4 5 5
+ALHEIO agil T09<-T10-snr8.txt@2 1 2

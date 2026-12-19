@@ -22,12 +22,20 @@ dependencies {
 // Os testes do align leem os textos de teste de etapa0/textos/ (spec 0002; CLAUDE.md "Textos de teste").
 val textosDeTeste = rootProject.layout.projectDirectory.dir("textos")
 
+// Transcrições sintéticas dos textos de teste (0010); ficam em etapa0/, fora do APK (AGENTS.md, regra 3).
+val eventosDeTeste = rootProject.layout.projectDirectory.dir("etapa0/eventos/retomada-0010")
+
 tasks.named<Test>("test") {
     inputs
         .dir(textosDeTeste)
         .withPropertyName("textosDeTeste")
         .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs
+        .dir(eventosDeTeste)
+        .withPropertyName("eventosDeTeste")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("tribuna.textos", textosDeTeste.asFile.absolutePath)
+    systemProperty("tribuna.eventos", eventosDeTeste.asFile.absolutePath)
 }
 
 ktlint {

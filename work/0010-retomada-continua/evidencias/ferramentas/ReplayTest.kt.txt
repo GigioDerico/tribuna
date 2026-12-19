@@ -1,0 +1,60 @@
+package io.github.gigioderico.tribuna.align
+
+import org.junit.Test
+import java.io.File
+
+class ReplayTest {
+    private val perWord = System.getenv("PERWORD") == "1"
+    private val presets = mapOf("cons" to AlignParams(3, 30, 0.65f.toDouble(), 0.88), "norm" to AlignParams(2, 45, 0.55, 0.82), "agil" to AlignParams(2, 60, 0.50, 0.78))
+
+    private fun play(tokens: List<Token>, p: AlignParams, f: File, start: Int, foreign: Boolean): IntArray {
+        val al = Aligner(tokens, p)
+        var st = al.reposition(start)
+        val tail = ArrayDeque<String>()
+        if (foreign) Speech.of(tokens, start - 3, start + 1).forEach { tail.addLast(it.word); st = al.advance(st, tail.toList()) }
+        val base = st.cursor
+        val rec = PartialReconciler()
+        var last = 0
+        var stall = 0
+        var step = 0
+        val lines = f.readLines()
+        lines.forEachIndexed { i, l ->
+            val w = l.drop(2).split(' ').filter { it.isNotEmpty() }
+            val fresh = if (l[0] == 'F') rec.onFinal(w) else rec.onPartial(w)
+            val before = st.cursor
+            if (fresh.isNotEmpty()) {
+                val groups = if (perWord) fresh.map { listOf(it) } else listOf(fresh)
+                for (g in groups) {
+                    tail.addAll(g)
+                    while (tail.size > 4) tail.removeFirst()
+                    st = al.advance(st, tail.toList())
+                }
+            }
+            if (st.cursor != before) { stall = maxOf(stall, i - last); last = i; step = maxOf(step, st.cursor - before) }
+        }
+        return intArrayOf(st.cursor, maxOf(stall, lines.size - last), step, st.cursor - base)
+    }
+
+    @Test
+    fun replay() {
+        val out = StringBuilder()
+        val files = File(System.getenv("EVDIR")).listFiles()!!.sortedBy { it.name }
+        for ((name, p) in presets) {
+            for (f in files) {
+                val t = TestTexts.tokens(f.name.take(3))
+                val r = play(t, p, f, 0, false)
+                out.append("LER $name ${f.name} ${100 * r[0] / (t.size - 1)} ${r[1] * .2} ${r[2]}\n")
+            }
+            for (s in listOf("T01", "T02", "T03", "T09")) for (f in files) {
+                val o = f.name.take(3)
+                if (o == s || (s == "T01" && o !in listOf("T02", "T03", "T09"))) continue
+                val t = TestTexts.tokens(s)
+                for (q in listOf(4, 2)) {
+                    val r = play(t, p, f, t.size / q, true)
+                    out.append("ALHEIO $name $s<-${f.name}@$q ${r[3]} ${r[2]}\n")
+                }
+            }
+        }
+        File(System.getenv("OUTFILE")).writeText(out.toString())
+    }
+}

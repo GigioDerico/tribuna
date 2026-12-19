@@ -2,4 +2,5 @@
 - [Decisões Vosk etapa0 (0003)](vosk_etapa0_decisoes.md) — base de tempo, formatos de exportação, padrões provisórios, manifesto = portão 1
 - [Decisões ferramentas etapa0 (0004)](ferramentas_etapa0_decisoes.md) — métricas, janela de toque, alcance literal, paridade Kotlin, vosk = portão 6 na 0005
 - [Decisões medição etapa0 (0005)](medicao_etapa0_decisoes.md) — ao vivo oficial + WAV pelo Mac, sincronização, agregação CS1–CS4, verdade = portão 6
+- [Decisões retomada contínua (0010)](retomada_continua_decisoes.md) — cruza frases até W, piso de salto indevido, fim = último token; revoga a 0009
 - [Parâmetros provisórios](feedback_parametros_provisorios.md) — valor ausente no PRD/TRD: PROVISÓRIO com fonte ou limite de escopo, nunca inventado

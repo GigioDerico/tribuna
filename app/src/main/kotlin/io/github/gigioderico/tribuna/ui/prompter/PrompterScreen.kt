@@ -53,6 +53,7 @@ import io.github.gigioderico.tribuna.data.ScrollMode
 import io.github.gigioderico.tribuna.viewmodel.PrompterUiState
 import io.github.gigioderico.tribuna.viewmodel.ReadingPhase
 import io.github.gigioderico.tribuna.viewmodel.TimeWarning
+import io.github.gigioderico.tribuna.viewmodel.voicePrepareFailed
 import kotlinx.coroutines.isActive
 import java.util.Locale
 import kotlin.math.max
@@ -68,6 +69,8 @@ fun PrompterScreen(
     onResume: () -> Unit,
     onRestart: () -> Unit,
     onFinish: () -> Unit,
+    onRetryVoice: () -> Unit,
+    onUseConstantMode: () -> Unit,
     onWordClick: (Int) -> Unit,
     onToggleMode: () -> Unit,
     modifier: Modifier = Modifier,
@@ -358,10 +361,22 @@ fun PrompterScreen(
             )
         }
 
+        if (uiState.voicePrepareFailed) {
+            VoicePrepareFailedOverlay(
+                theme = settings.theme,
+                onRetry = onRetryVoice,
+                onUseConstantMode = onUseConstantMode,
+            )
+        }
+
         // Barra inferior fixa no final da leitura (presa na parte de baixo da tela)
         val isAtEnd =
             uiState.phase is ReadingPhase.Finished ||
-                (uiState.tokens.isNotEmpty() && uiState.cursor >= uiState.tokens.size - 1)
+                (
+                    uiState.mode == ScrollMode.Constant &&
+                        uiState.tokens.isNotEmpty() &&
+                        uiState.cursor >= uiState.tokens.size - 1
+                )
 
         if (isAtEnd && uiState.phase !is ReadingPhase.Paused) {
             Box(

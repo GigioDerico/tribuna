@@ -115,7 +115,7 @@ class Aligner(private val tokens: List<Token>, private val params: AlignParams) 
 data class AlignState(
     val cursor: Int,
     val highWater: Int,          // maior posição confirmada desde o último reposicionamento
-    val missStreak: Int,         // falhas consecutivas de alinhamento, para a retomada local
+    val missStreak: Int,         // falhas consecutivas de alinhamento, para a retomada
     val lastMove: Move,
     val score: Double,
 )
@@ -180,6 +180,7 @@ A leitura passa por Idle → Countdown → Reading ⇄ Paused → Finished, e qu
 | Volume −                                 | —                                            | endSession, reposition no início da frase anterior, beginSession | reposition no início da frase anterior          |
 | Voltar (sistema)                         | Idle; stopCapture                            | Paused; endSession                                               | Diálogo "Encerrar leitura?"                     |
 | Cursor no último token por 2 s           | —                                            | Finished; endSession; stopCapture                                | —                                               |
+| Reiniciar                                | —                                            | endSession, reposition(0), beginSession                          | Reading; reposition(0); beginSession            |
 | Rotação ou outra mudança de configuração | Sem efeito                                   | Sem efeito                                                       | Sem efeito                                      |
 | Ida real ao segundo plano                | Paused; stopCapture                          | Paused; endSession; stopCapture                                  | stopCapture                                     |
 | Volta do segundo plano                   | —                                            | —                                                                | Continua Paused; startCapture                   |
@@ -187,12 +188,16 @@ A leitura passa por Idle → Countdown → Reading ⇄ Paused → Finished, e qu
 
 Regras transversais:
 
-- **Cronômetro.** Conta desde o fim da contagem até Finished ou Encerrar, inclusive em Paused.
+- **Iniciar.** A partir de Idle ou Finished, um reposition vem antes do startCapture. Ele vai para a palavra atual; com o cursor no último token, vai para o início. Uma leitura encerrada antes do fim recomeça na mesma palavra, mesmo que um ajuste tenha mudado nesse intervalo.
+- **Finished.** "Reiniciar" abre uma leitura nova, direto em Reading: reposition(0); startCapture; beginSession; cronômetro em zero. "Voltar ao Editor" leva a Idle.
+- **Espera no fim.** Os 2 s no último token são seguidos e só contam em Reading no modo Voz. Fala nova que mantém o cursor no último token não reinicia a contagem. Sair do último token, por recuo automático ou toque, pausar, encerrar ou ir ao segundo plano cancela a contagem; ao retomar com o cursor ainda no último token, ela recomeça do zero.
+- **Falha ao preparar o motor.** Iniciar no modo Voz com `prepare()` falhando mantém Idle, com o texto intacto, e a tela de leitura mostra a mensagem com "Tentar de novo" e "Usar só o modo Constante". Sair da tela durante o preparo desiste do início: o microfone não abre depois.
+- **Cronômetro.** Conta desde o fim da contagem até Finished ou Encerrar, inclusive em Paused. Reiniciar a partir de Finished zera; reiniciar a partir de Paused não zera.
 - **Sessão ativa.** Só existe em Reading no modo Voz. Retomar sempre abre uma sessão nova, com hipótese limpa; nada ouvido durante a pausa influencia o cursor.
 - **Microfone na pausa.** A captura continua aberta, como pede o PRD, para o indicador de microfone e para a retomada ser imediata. O áudio é descartado sem ir ao reconhecedor.
 - **Modo Constante.** Mesmas transições, sem sessões de voz e sem captura. A rolagem conduz o cursor (ver Renderização e toque).
 - **Troca de modo na pausa.** Voz → Constante: stopCapture; a rolagem parte da posição atual. Constante → Voz: startCapture e reposition no cursor atual; a sessão abre ao retomar.
-- **Encerrar.** Volta a Idle mantendo o texto e o cursor; stopCapture. Só fechar o app apaga o texto.
+- **Encerrar.** Volta a Idle mantendo o texto e o cursor; endSession; stopCapture. Só fechar o app apaga o texto.
 
 ## Motor de voz
 
@@ -202,7 +207,7 @@ O motor transforma áudio em palavras confirmadas e o alinhador transforma palav
 
 1. Na primeira execução, ModelInstaller copia assets/model-pt para o armazenamento interno com o StorageService do Vosk, mostrando o progresso na tela 1b.
 2. Um arquivo de versão dentro do modelo evita cópias repetidas; versão diferente = nova cópia.
-3. Falha (sem espaço, arquivo corrompido) leva à tela 1d: Tentar de novo ou Usar só o modo Constante.
+3. Falha (sem espaço, arquivo corrompido) leva à tela 1d: Tentar de novo ou Usar só o modo Constante. Se a falha aparecer ao iniciar a leitura, as mesmas opções aparecem na tela de leitura.
 4. O modelo é carregado uma vez por processo e mantido enquanto o app estiver vivo.
 
 **Captura e sessões**
@@ -239,8 +244,12 @@ O Vosk reescreve a hipótese parcial enquanto ouve mais áudio, inclusive no com
 
 1. O roteiro é visto como uma sequência de palavras faladas, cada uma apontando para o token de origem. Um token com variantes ocupa a variante que melhor casar.
 2. Para cada palavra recém-confirmada, busca com a cauda das últimas *k* palavras na janela `[max(0, cursor − 3, highWater − 3), min(último token, cursor + min(W, 5))]`. Usa a similaridade média ponderada (1 − Levenshtein / maior comprimento; palavras comuns com peso menor). O ViewModel publica a posição resultante ao fim do lote de palavras.
-3. Durante o acompanhamento contínuo, a melhor posição e a palavra mais recente precisam atingir o limite curto. Um avanço que pule tokens além de highWater também exige o limite de confiança da sequência, um único candidato forte na janela e ao menos uma palavra distintiva na fala. A janela pode atravessar a pontuação. Ao avançar, highWater = max(highWater, cursor). Se a correspondência falhar, o cursor fica parado e passa a buscar retomada local.
-4. **Retomada local:** os marcadores `Token.sentenceStart` delimitam a frase atual. A retomada compara a cauda de até max(*k*, 4) palavras, desde que haja ao menos *k*. A sequência exige o limite de confiança da sequência e o limite curto na palavra mais recente. O único candidato forte na janela precisa estar na mesma frase. Se for a posição atual, uma sequência exata de pelo menos quatro palavras confirma o ponto de leitura e permite continuar dali. Sem candidato forte, uma palavra exata e distintiva pode retomar a leitura se ocorrer uma única vez na janela, estiver na mesma frase e vier depois de highWater. Palavras comuns ficam fora da busca por palavra isolada. Em caso de dúvida, o cursor espera uma correspondência local ou o toque na palavra desejada.
+3. Durante o acompanhamento contínuo, a melhor posição e a palavra mais recente precisam atingir o limite curto. Um avanço que pule tokens além de highWater também exige o limite de confiança da sequência, um único candidato forte na janela e ao menos uma palavra distintiva na fala. A janela pode atravessar a pontuação. Ao avançar, highWater = max(highWater, cursor). Se a correspondência falhar, o cursor fica parado e passa a buscar a retomada.
+4. **Retomada:** depois de uma falha, o cursor só anda com uma sequência clara e única. Um candidato é forte quando a similaridade média atinge o limite de confiança da sequência e a palavra mais recente atinge o limite curto. São duas buscas, nesta ordem, e a pontuação não limita nenhuma delas:
+   - **Perto:** na janela do passo 2, com as últimas *k* palavras, ao menos uma delas não comum. Retoma se houver um único candidato forte.
+   - **Até W:** se a primeira não decidir, em `[max(0, cursor − 3, highWater − 3), min(último token, cursor + W)]`, com as quatro últimas palavras, ao menos duas delas não comuns (provisório, a calibrar com voz humana no aparelho). Retoma se houver um único candidato forte.
+
+   Um único candidato forte na posição atual confirma o ponto: o cursor não anda e a contagem de falhas volta a zero. Uma palavra isolada, uma sequência repetida no trecho procurado ou um trecho além de W não movem o cursor; ele espera uma sequência clara ou o toque na palavra desejada. W é o alcance da retomada da tabela de parâmetros do PRD.
 5. Nenhum movimento automático leva o cursor abaixo de highWater − 3. Assim, recuos pequenos não se acumulam: o limite é medido sempre contra a maior posição confirmada, não contra a última.
 6. Voltar mais do que isso só por reposition (toque, Volume −, arrasto), que redefine cursor e highWater.
 
@@ -369,8 +378,8 @@ O Revisor só aprova uma entrega com todas as suítes abaixo verdes; o reconcili
 | Suíte                      | Ferramenta                       | O que cobre                                                                                                                                                                                                                                                      |
 |----------------------------|----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Reconciliação de hipóteses | JUnit (JVM)                      | Sequências de parciais com inserção, remoção e correção no começo da frase; Final diferente do último parcial; frase repetida; nenhuma palavra entregue duas vezes nem perdida                                                                                   |
-| Alinhamento                | JUnit (JVM)                      | Normalizer, Tokenizer e Aligner: leitura normal, palavras erradas, fala distante sem salto, retomada local, improviso, repetição, números e variantes de referências; invariante highWater − 3 em recuos sucessivos; retomada ambígua mantém o cursor |
-| Sessões e leitura          | JUnit + kotlinx-coroutines-test  | ReadingStateMachine e PrompterViewModel com FakeSpeechEngine: callback atrasado de sessão antiga descartado, fala durante a pausa ignorada, cronômetro na pausa, avisos de 5 e 1 min, troca de modo                                                              |
+| Alinhamento                | JUnit (JVM)                      | Normalizer, Tokenizer e Aligner: leitura normal, palavras erradas, fala além de W sem salto, retomada em outra frase até W, improviso, repetição, números e variantes de referências; invariante highWater − 3 em recuos sucessivos; retomada ambígua mantém o cursor; reprodução de transcrições do Vosk dos textos de teste, com piso de leitura completa e teto de salto indevido |
+| Sessões e leitura          | JUnit + kotlinx-coroutines-test  | ReadingStateMachine e PrompterViewModel com FakeSpeechEngine: callback atrasado de sessão antiga descartado, fala durante a pausa ignorada, cronômetro na pausa, iniciar depois do fim, reiniciar em Finished, falha ao preparar o motor, espera de 2 s no último token e seus cancelamentos, avisos de 5 e 1 min, troca de modo                                                              |
 | Interface                  | Compose UI Test                  | Toque palavra vs. vazio, pausa e retomada, cancelamento da contagem, rotação sem pausar e mantendo a palavra, Editar texto voltando à palavra, Editor sem microfone, modo Constante sem animação em laço                                                         |
 | Integração de voz          | Teste instrumentado no aparelho  | VoskEngine com áudios de textos de teste; compara a trajetória do cursor com a esperada (atraso em 95% do tempo, nenhum salto errado)                                                                                                                            |
 | Desempenho                 | Macrobenchmark                   | Rolagem com texto de 8.000 palavras, início quente e a frio                                                                                                                                                                                                      |
@@ -397,7 +406,7 @@ O Revisor só aprova uma entrega com todas as suítes abaixo verdes; o reconcili
 
 ## Etapa 0: spike de voz
 
-Os critérios desta seção registram o experimento original, que incluía recuperação de salto entre parágrafos. O app segue a regra de retomada local descrita em Motor de voz § Alinhamento.
+Os critérios desta seção registram o experimento original, que incluía recuperação de salto entre parágrafos. O app segue a regra de retomada até W descrita em Motor de voz § Alinhamento.
 
 A Etapa 0 prova, num app mínimo e no aparelho real, que o Vosk mais o reconciliador e o alinhador acompanham um discurso, e que as bibliotecas nativas podem ser publicadas. Ela vem antes da aprovação da arquitetura; se falhar, troca-se o motor atrás do SpeechEngine antes de construir as telas.
 

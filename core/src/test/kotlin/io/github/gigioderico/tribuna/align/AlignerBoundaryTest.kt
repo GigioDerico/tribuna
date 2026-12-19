@@ -93,13 +93,15 @@ class AlignerBoundaryTest {
         assertEquals(1, fails.missStreak)
     }
 
-    /** Um candidato distante fica fora também no estágio de retomada. */
+    /** A retomada procura até cursor + W; um token além, o cursor espera (TRD §Alinhamento 4). */
     @Test
-    fun retomadaNaoConsideraCandidatoDistante() {
+    fun retomadaConsideraCandidatosAteW() {
         val tokens = script(100)
         val heard = listOf(word(27), word(28), word(29), word(30))
-        val result = next(tokens, params(k = 2, short = 0.6, long = 0.9), state(10, missStreak = 1), heard)
-        assertEquals(AlignState(10, 10, 2, Move.Stay, result.score), result)
+        val p = params(k = 2, short = 0.6, long = 0.9, window = 20)
+        assertEquals(AlignState(30, 30, 0, Move.Recovery, 1.0), next(tokens, p, state(10, missStreak = 1), heard))
+        val alem = next(tokens, p, state(9, missStreak = 1), heard)
+        assertEquals(AlignState(9, 9, 2, Move.Stay, alem.score), alem)
     }
 
     /** Q2 (L48): fica vermelho se um movimento não zerar missStreak. */
@@ -334,14 +336,12 @@ class AlignerBoundaryTest {
         assertEquals(Move.Stay, fails.lastMove)
     }
 
-    /** Reconhecer a posição atual não retoma o acompanhamento. */
+    /** Um único candidato forte na posição atual confirma o ponto: o cursor não anda e a falha é zerada. */
     @Test
-    fun recuperacaoNaPosicaoAtualMantemAPerdaDeAlinhamento() {
+    fun recuperacaoNaPosicaoAtualConfirmaOPontoSemMoverOCursor() {
         val r = recovery(c = 21, size = 60)
         val result = next(r.tokens, agilLike, state(21, missStreak = 1), r.heard)
-        assertEquals(21, result.cursor)
-        assertEquals(2, result.missStreak)
-        assertEquals(Move.Stay, result.lastMove)
+        assertEquals(AlignState(21, 21, 0, Move.Stay, recoveryScore(r)), result)
     }
 
     /** A retomada pode acontecer abaixo de highWater, sem reduzi-lo nem cruzar o limite de recuo. */

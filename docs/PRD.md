@@ -187,7 +187,7 @@ São 6 telas principais, com estados adicionais e versão de tablet. O fluxo pri
 - Velocidade média de fala para o tempo estimado.
 - Sobre: versão, licenças de terceiros (Vosk e o modelo são Apache 2.0) e política de privacidade ("nada sai do aparelho").
 
-**Fluxo de encerramento.** Ao chegar ao fim do texto, o app mostra "Fim" com o tempo total e o tempo-alvo, e um botão Voltar ao Editor; o texto continua intacto, pronto para outra passada.
+**Fluxo de encerramento.** Ao chegar ao fim do texto, o app mostra "Fim" com o tempo total e o tempo-alvo, e os botões Reiniciar e Voltar ao Editor; o texto continua intacto. Reiniciar, ou Iniciar de novo com o mesmo texto, começa do início com o cronômetro zerado. Uma leitura encerrada antes do fim recomeça na mesma palavra.
 
 **Estados adicionais.** Aviso de tempo aos 5 min (borda amarela) e ao 1 min (borda vermelha). Leitura no modo Constante, com indicador de velocidade e sem microfone. Editor sem microfone, com Voz desabilitado e aviso com link para permitir. Erro ao preparar o modelo de voz, com as opções Tentar de novo e Usar só o modo Constante.
 
@@ -235,17 +235,19 @@ O motor compara as últimas palavras ouvidas com uma janela do roteiro à frente
 - O roteiro vira uma lista de tokens normalizados, cada um com seu intervalo de caracteres no texto original (para destacar e tocar).
 - Os resultados parciais passam por uma reconciliação: só palavras estáveis entram no alinhamento, e o resultado final confirma o restante da frase, sem entregar a mesma palavra duas vezes (detalhes no TRD, PartialReconciler).
 - Busca-se, numa janela à frente do cursor, a posição cuja sequência de *k* tokens tem a maior similaridade média (similaridade = 1 − Levenshtein / maior comprimento).
-- Um avanço automático exige correspondência confiável a até cinco tokens. O acompanhamento contínuo pode atravessar a pontuação.
+- Durante o acompanhamento contínuo, um avanço automático exige correspondência confiável a até cinco tokens e pode atravessar a pontuação.
 - Palavras muito comuns ("de", "que", "e", "o", "a") têm peso reduzido, para não causarem saltos.
 - Se nada passa no limite, o cursor fica parado (princípio "na dúvida, espera").
 - O cursor nunca volta sozinho mais de 3 palavras em relação à maior posição já confirmada; voltar mais só por toque ou botão.
-- Se o acompanhamento perder o ponto, o cursor fica parado. A voz só retoma automaticamente em uma palavra próxima da mesma frase, com correspondência confiável e inequívoca. Para retomar em qualquer outro ponto, toque na palavra que vai falar.
+- Se o acompanhamento perder o ponto, o cursor fica parado até ouvir uma sequência clara e única de palavras do roteiro. A até cinco tokens, bastam *k* palavras seguidas, ao menos uma delas não comum. Mais à frente, até o alcance da retomada (W), são necessárias quatro palavras seguidas e inequívocas. A retomada pode passar para outra frase ou parágrafo.
+- Uma palavra isolada, uma sequência que aparece em mais de um lugar do trecho procurado ou um trecho além de W não movem o cursor. Nesses casos, toque na palavra que vai falar.
 
-| Parâmetro de acompanhamento no app | Conservador | Normal | Ágil |
-|------------------------------------|-------------|--------|------|
-| Palavras comparadas (*k*)          | 3           | 2      | 2    |
-| Limite para avanço curto           | 0,65        | 0,55   | 0,50 |
-| Limite da sequência de retomada    | 0,88        | 0,82   | 0,78 |
+| Parâmetro de acompanhamento no app              | Conservador | Normal | Ágil |
+|-------------------------------------------------|-------------|--------|------|
+| Palavras comparadas (*k*)                       | 3           | 2      | 2    |
+| Limite para avanço curto                        | 0,65        | 0,55   | 0,50 |
+| Limite da sequência de retomada                 | 0,88        | 0,82   | 0,78 |
+| Alcance da retomada à frente (W, em tokens)     | 30          | 45     | 60   |
 
 **Vocabulário restrito.** Os modelos pequenos do Vosk aceitam uma lista de palavras na criação do Recognizer. Passar os tokens do roteiro + [unk] pode aumentar a precisão. Validar com o modelo em português na Etapa 0 (prova de conceito); a Etapa 0 decide se fica ligado, desligado ou configurável.
 
@@ -332,7 +334,7 @@ Idle → Countdown → Reading ⇄ Paused → Finished. Qualquer estado pode vol
 
 **Testes**
 
-- Unitários do Aligner e do PartialReconciler com transcrições simuladas: leitura normal, palavras erradas, fala distante sem salto, retomada local, improviso e repetição.
+- Unitários do Aligner e do PartialReconciler com transcrições simuladas: leitura normal, palavras erradas, fala distante sem salto, retomada em outra frase até W, improviso e repetição.
 - Teste instrumentado do toque palavra vs. vazio no PromptText.
 - Testes de interface com Compose para pausa e retomada, rotação durante a leitura, cancelamento da contagem por toque e Editar texto voltando à mesma palavra.
 - O Aligner e o fluxo de leitura são testados com um SpeechEngine simulado (fake), sem depender do Vosk.
@@ -344,7 +346,7 @@ Idle → Countdown → Reading ⇄ Paused → Finished. Qualquer estado pode vol
 - [ ] Com o modo avião ligado, colar um texto de 3.000 palavras e ler do início ao fim com o modo Voz.
 - [ ] Tocar em área vazia pausa em menos de 100 ms; tocar de novo retoma da mesma palavra.
 - [ ] Tocar numa palavra 3 parágrafos à frente move o cursor para ela e o acompanhamento continua dali.
-- [ ] Falar um trecho distante: o texto fica no ponto de leitura. Falar uma palavra próxima e inequívoca da mesma frase retoma o acompanhamento. Tocar uma palavra de outro parágrafo reposiciona a leitura.
+- [ ] Falar um trecho além do alcance da retomada: o texto fica no ponto de leitura. Depois de perder o ponto, falar quatro palavras seguidas e inequívocas de um trecho próximo à frente, mesmo em outra frase, retoma o acompanhamento. Tocar uma palavra de outro parágrafo reposiciona a leitura.
 - [ ] Parar de falar por 30 s: o texto não se move.
 - [ ] Trocar fonte, cores, espelho e linha de leitura reflete na hora e persiste após reiniciar o app.
 - [ ] Fechar o app e abrir de novo: o texto não está mais lá.
@@ -372,6 +374,6 @@ Ordem recomendada: prompts 4 e 5 (voz e alinhador) num projeto mínimo; depois o
 2. "Implemente PromptText: renderiza o texto com BasicText + AnnotatedString, destaca a palavra do índice atual, esmaece as anteriores e detecta toque em palavra vs. área vazia usando getOffsetForPosition + getBoundingBox, conforme a seção Interações e gestos do PRD e Renderização e toque do TRD."
 3. "Implemente SettingsRepository com DataStore para todos os ajustes A1–A14 (com padrões de tablet para A1 e A5) e a bottom sheet de Ajustes rápidos com prévia ao vivo."
 4. "Integre com.alphacephei:vosk-android, copie o modelo de assets/model-pt na primeira execução e implemente VoskEngine atrás da interface SpeechEngine exatamente como o contrato do TRD (captura própria, sessões com SessionId, Partial, Final, Level, Error). Adicione a tela de depuração."
-5. "Implemente Normalizer, Tokenizer, PartialReconciler e Aligner conforme as seções Contratos e Motor de voz do TRD e os parâmetros por sensibilidade do PRD. Escreva testes para leitura normal, erros de reconhecimento, revisões de parciais, fala distante sem salto, retomada local e improviso."
+5. "Implemente Normalizer, Tokenizer, PartialReconciler e Aligner conforme as seções Contratos e Motor de voz do TRD e os parâmetros por sensibilidade do PRD. Escreva testes para leitura normal, erros de reconhecimento, revisões de parciais, fala distante sem salto, retomada em outra frase até W e improviso."
 
 Dica: mantenha este PRD como docs/PRD.md e o TRD como docs/TRD.md na raiz do repositório e cite-os em cada prompt; o Claude Code mantém o contexto do projeto entre as etapas.

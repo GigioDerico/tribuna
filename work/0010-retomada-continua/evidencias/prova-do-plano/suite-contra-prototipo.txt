@@ -1,0 +1,17 @@
+AlignerBoundaryTest > recuperacao_saltaParaOTokenLogoDepoisDeHighWater FAILED
+    java.lang.AssertionError at AlignerBoundaryTest.kt:309
+AlignerBoundaryTest > retomadaNaoConsideraCandidatoDistante FAILED
+    java.lang.AssertionError at AlignerBoundaryTest.kt:102
+AlignerBoundaryTest > recuperacao_limiarLongoIgualPassa FAILED
+    java.lang.AssertionError at AlignerBoundaryTest.kt:322
+AlignerBoundaryTest > recuperacaoNaPosicaoAtualMantemAPerdaDeAlinhamento FAILED
+    java.lang.AssertionError at AlignerBoundaryTest.kt:343
+AlignerRetomadaTest > aposFalhaUmaPalavraDaMesmaFraseRetomaALeitura FAILED
+    java.lang.AssertionError at AlignerRetomadaTest.kt:54
+AlignerRetomadaTest > aposFalhaOutraFraseProximaDependeDeToque FAILED
+    java.lang.AssertionError at AlignerRetomadaTest.kt:70
+AlignerTrajectoryTest > saltoDentroDaJanelaAntigaT01_mantemOCursor FAILED
+    java.lang.AssertionError at AlignerTrajectoryTest.kt:87
+127 tests completed, 7 failed
+> Task :core:test FAILED
+BUILD FAILED in 41s

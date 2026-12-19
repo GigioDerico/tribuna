@@ -1,0 +1,10 @@
+nenhuma | 0 |  
+C1 W+1 | 1 |  retomadaConsideraCandidatosAteW, aposFalhaQuatroPalavrasRetomamEmOutraFraseAteWENaoAlem
+C2 W-1 | 1 |  retomadaConsideraCandidatosAteW, aposFalhaQuatroPalavrasRetomamEmOutraFraseAteWENaoAlem
+C3 uma distintiva | 1 |  aposFalhaPalavrasComunsNaoRetomamAteW
+C4 perto sem distintiva | 1 |  aposFalhaKPalavrasPertoRetomamNaFraseSeguinte, finalDistanteComPalavrasComunsNaoMoveOCursorDuranteAcompanhamento
+C5 longe sem unicidade | 1 |  aposFalhaSequenciaRepetidaAteWMantemOCursor
+C6 perto sem unicidade | 1 |  sequenciaIdenticaEmDuasFrasesProximasMantemOCursor
+C7 score so perto | 1 |  recuperacao_saltaParaOTokenLogoDepoisDeHighWater, recuperacao_limiarLongoIgualPassa, recuperacaoNaPosicaoAtualConfirmaOPontoSemMoverOCursor
+C8 sem piso no longe | 1 |  aposFalhaRetomadaNaoRecuaAlemDeHighWaterMenos3, recuosSucessivosNaoPassamDeHighWaterMenos3, repeticaoPeloOradorT08_semSaltoErradoNemRecuoAlemDoLimite, leitura_chegaAoFimSemParadaLonga
+C9 so a busca perto | 1 | COMPILE ERROR 

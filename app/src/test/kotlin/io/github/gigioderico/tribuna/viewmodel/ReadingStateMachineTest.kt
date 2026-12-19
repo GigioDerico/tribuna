@@ -12,13 +12,26 @@ class ReadingStateMachineTest {
             ReadingStateMachine.transition(
                 currentPhase = ReadingPhase.Idle,
                 currentMode = ScrollMode.Voice,
-                event = ReadingEvent.Start,
+                event = ReadingEvent.Start(tokenIndex = 0),
             )
 
         assertEquals(ReadingPhase.Reading, result.newPhase)
         assertEquals(ScrollMode.Voice, result.newMode)
         assertTrue(result.sideEffects.contains(SideEffect.StartCapture))
         assertTrue(result.sideEffects.contains(SideEffect.BeginSession))
+    }
+
+    @Test
+    fun start_fromFinished_resetsPositionBeforeOpeningTheMicrophone() {
+        val voice = ReadingStateMachine.transition(ReadingPhase.Finished(0L), ScrollMode.Voice, ReadingEvent.Start(tokenIndex = 0))
+        assertEquals(ReadingPhase.Reading, voice.newPhase)
+        assertEquals(
+            listOf(SideEffect.ResetPosition(0), SideEffect.StartCapture, SideEffect.BeginSession),
+            voice.sideEffects,
+        )
+
+        val constant = ReadingStateMachine.transition(ReadingPhase.Idle, ScrollMode.Constant, ReadingEvent.Start(tokenIndex = 7))
+        assertEquals(listOf(SideEffect.ResetPosition(7)), constant.sideEffects)
     }
 
     @Test

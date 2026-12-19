@@ -40,7 +40,7 @@ class AlignerTrajectoryTest {
 
     @Test
     fun palavrasErradasT01_noInteriorDaFrase() {
-        // Alterna variação ortográfica e palavra do T03 enquanto há palavras da mesma frase para retomar.
+        // Alterna variação ortográfica e palavra do T03 no interior da frase.
         val others = Speech.wordsOf(TestTexts.tokens("T03"))
         var next = 0
         val steps =
@@ -78,13 +78,14 @@ class AlignerTrajectoryTest {
     }
 
     @Test
-    fun saltoDentroDaJanelaAntigaT01_mantemOCursor() {
+    fun puloDentroDeWT01_retomaNaQuartaPalavra() {
         val skipped = Speech.indexOf(t01, "Damos conselhos para um problema")
         val resume = Speech.indexOf(t01, "E a pessoa sai")
         assertTrue(resume - skipped < AlignPresets.normal.window)
         val samples = TrajectoryRunner(t01, AlignPresets.normal).run(Speech.of(t01, 0, skipped) + Speech.of(t01, resume, resume + 4))
         assertNoWrongJumps(samples)
-        assertTrue(samples.drop(skipped).all { it.state.cursor == skipped - 1 })
+        assertEquals(List(3) { skipped - 1 } + (resume + 3), samples.drop(skipped).map { it.state.cursor })
+        assertEquals(Move.Recovery, samples.last().state.lastMove)
     }
 
     @Test

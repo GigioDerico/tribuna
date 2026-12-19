@@ -94,10 +94,9 @@ fun TribunaApp(
                 settings = settings,
                 onPause = { viewModel.pauseReading() },
                 onResume = { viewModel.resumeReading() },
-                onRestart = {
-                    viewModel.reposition(0)
-                    viewModel.resumeReading()
-                },
+                onRestart = { viewModel.restartReading() },
+                onRetryVoice = { viewModel.startReading() },
+                onUseConstantMode = { viewModel.startInConstantMode() },
                 onFinish = {
                     viewModel.endReading()
                     currentScreen = Screen.Editor

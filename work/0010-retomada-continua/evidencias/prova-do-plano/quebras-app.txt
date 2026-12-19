@@ -1,0 +1,17 @@
+V1 iniciar sempre na palavra atual | 1 | iniciarDepoisDoFim_comecaDoInicio, iniciarComOCursorNoUltimoToken_semTerPassadoPorFinished_comecaDoInicio
+V2 iniciar sem zerar a falha | 1 | leituraInterrompidaDepoisDeFalha_avancaComAProximaFala
+V4 cronometro nao zera | 1 | reiniciarNoFim_abreLeituraNova
+V5 zera tambem na pausa | 1 | reiniciarNaPausa_naoZeraOCronometro
+V6 sem guarda de pedido | 1 | sairEnquantoOMotorPrepara_naoAbreOMicrofoneDepois
+V7 1.999 ms | 1 | fim_recuoAutomaticoCancela, fim_pausaCancela_eRetomarContaDoZero, fim_falaQueMantemOUltimoToken_naoReiniciaAContagem, fim_soDepoisDeDoisSegundosNoUltimoToken
+V8 2.001 ms | 1 | reiniciarNoFim_abreLeituraNova, fim_recuoAutomaticoCancela, fim_pausaCancela_eRetomarContaDoZero, fim_falaQueMantemOUltimoToken_naoReiniciaAContagem, fim_soDepoisDeDoisSegundosNoUltimoToken, iniciarDepoisDoFim_comecaDoInicio
+V9 contagem reinicia a cada fala | 1 | fim_falaQueMantemOUltimoToken_naoReiniciaAContagem
+V10 nao cancela | 1 | fim_recuoAutomaticoCancela, fim_pausaCancela_eRetomarContaDoZero, fim_toqueEmOutraPalavraCancela, fim_encerrarESegundoPlanoCancelam
+V11 sem conferir a fase | 1 | fim_pausaCancela_eRetomarContaDoZero, fim_encerrarESegundoPlanoCancelam
+V12 cancela so no cursor | 1 | fim_pausaCancela_eRetomarContaDoZero, fim_encerrarESegundoPlanoCancelam
+V13 constante nao muda o modo | 1 | falhaAoPreparar_usarConstante_leSemMicrofone
+V14 reiniciar em Finished so reposiciona | 1 | reiniciarNoFim_abreLeituraNova
+V15 microfone antes da posicao | 1 | start_fromFinished_resetsPositionBeforeOpeningTheMicrophone
+V17 callback antigo aceito | 1 | reiniciarNoFim_abreLeituraNova, speechEvent_oldSessionEventIsIgnored, wordTapRestartsRecognitionAtSelectedPosition
+V3 ajuste zera a posicao | 1 | ajusteDuranteALeitura_naoPerdeOPonto
+V16 falha sem conferir a fase | 1 | falhaDeCapturaNaoMostraFalhaDePreparo
