@@ -81,6 +81,13 @@ O Tribuna foi arquitetado desde o primeiro dia com princípios de privacidade es
 - **Android SDK** com Platform 36 e Build-Tools 36 configurados em `ANDROID_HOME`.
 - Dispositivo Android (ou emulador) com Android 8.0+ (API 26+) conectado via USB com Depuração USB ativada.
 
+### Clonar e compilar
+
+- O modelo de voz (`app/src/main/assets/model-pt/`) vem no próprio `git clone`; não precisa de `git-lfs`.
+- Crie `local.properties` com `sdk.dir=<caminho do SDK>` ou defina `ANDROID_HOME`.
+- `./gradlew :app:assembleDebug` gera o APK.
+- `./gradlew :app:verifyDebugModelAssets` confere, no APK gerado, os 15 arquivos do modelo (tamanho e SHA-256) contra `app/model-assets.tsv`.
+
 ### Comandos de Build e Testes
 
 ```bash

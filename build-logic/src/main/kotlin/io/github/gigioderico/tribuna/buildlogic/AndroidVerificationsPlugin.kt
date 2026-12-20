@@ -10,6 +10,8 @@ import org.gradle.api.Project
  * Registra verifyMergedManifest (todas as variantes) e verify16kAlignment (release) no módulo Android.
  * O build verifica o manifesto mesclado (TRD §Manifesto; OPR-004): `check` depende do agregado, e
  * `assemble<Variante>` e `bundle<Variante>` dependem da verificação da variante.
+ * Também registra verify<Variante>ModelAssets (0011): `assets/model-pt/` do APK contra `model-assets.tsv`;
+ * `assemble<Variante>` depende dela, mas o `check` não (evita o build de release com R8).
  */
 class AndroidVerificationsPlugin : Plugin<Project> {
     override fun apply(project: Project) {
@@ -22,6 +24,11 @@ class AndroidVerificationsPlugin : Plugin<Project> {
                     description = "Falha se o manifesto mesclado de qualquer variante tiver permissão além de RECORD_AUDIO."
                 }
             project.tasks.named("check") { dependsOn(aggregate) }
+            val modelAssetsAggregate =
+                project.tasks.register("verifyModelAssets") {
+                    group = "verification"
+                    description = "Confere assets/model-pt dos APKs de todas as variantes contra model-assets.tsv (0011)."
+                }
             components.onVariants { variant ->
                 val suffix = variant.name.replaceFirstChar { it.uppercase() }
                 val perVariant =
@@ -36,6 +43,16 @@ class AndroidVerificationsPlugin : Plugin<Project> {
                 project.tasks.configureEach {
                     if (name in packaging) dependsOn(perVariant)
                 }
+                val modelAssets =
+                    project.tasks.register("verify${suffix}ModelAssets", VerifyModelAssetsTask::class.java) {
+                        group = "verification"
+                        description = "Confere os arquivos de assets/model-pt do APK contra app/model-assets.tsv (0011)."
+                        apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+                        builtArtifactsLoader.set(variant.artifacts.getBuiltArtifactsLoader())
+                        reference.set(project.layout.projectDirectory.file("model-assets.tsv"))
+                    }
+                modelAssetsAggregate.configure { dependsOn(modelAssets) }
+                project.tasks.configureEach { if (name == "assemble$suffix") dependsOn(modelAssets) }
                 if (variant.buildType == "release") {
                     project.tasks.register("verify16kAlignment", Verify16kAlignmentTask::class.java) {
                         group = "verification"

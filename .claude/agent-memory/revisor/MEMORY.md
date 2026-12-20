@@ -7,3 +7,4 @@
 - [IDs de OPR colidem entre branches](feedback_opr_ids_entre_branches.md) — 0005 r2: worktree e principal usaram OPR-043..045 para coisas diferentes; olhe os dois registros
 - [Scripts do QA: cadeia até o veredito](feedback_scripts_qa_cadeia_ate_veredito.md) — 0005 scripts: medir.sh sem teste; quebra só aparece no veredito.py; conferir origem de artefato reaproveitado
 - [Q2: guarda redundante e árvore suja](feedback_q2_guardas_redundantes_e_arvore_suja.md) — 0012: quebre em par antes de chamar de lacuna; restaure por conteúdo, nunca git checkout
+- [Asserção por substring de mensagem](feedback_assercao_substring_mensagem.md) — 0011: "63" in msg aceitou ramo errado; quebre trocando ramo; dry-run + negativa e2e no build-logic

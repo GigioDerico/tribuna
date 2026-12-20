@@ -12,3 +12,4 @@
 - [Saída completa do medir.sh, 0005 r4](medir_saida_completa_0005_r4.md) — código 1 ambíguo (reprova/exceção), conferir artefatos pelo contrato; bash 3.2 do Mac
 - [Retomada contínua na 0010](retomada_continua_0010.md) — duas buscas até W, falha de preparo derivada, prepare não cancelável, modelo LFS fora do APK do CI
 - [Pausa e troca de modo na 0012](pausa_troca_modo_0012.md) — guarda Ready no executor, captura órfã no startFrom, micRetryRequest, prova via git archive
+- [Modelo no git normal, 0011](modelo_git_normal_0011.md) — LFS fora, model-assets.tsv + verifyModelAssets, API batch LFS só leitura, renormalize implica -u
