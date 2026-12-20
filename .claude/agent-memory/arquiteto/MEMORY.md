@@ -11,3 +11,4 @@
 - [Correção da revisão 0005 r1](correcao_revisao_0005_r1.md) — relógio de cada entrada nas corridas ±200, guarda motor vivo depois, patch git no plano
 - [Saída completa do medir.sh, 0005 r4](medir_saida_completa_0005_r4.md) — código 1 ambíguo (reprova/exceção), conferir artefatos pelo contrato; bash 3.2 do Mac
 - [Retomada contínua na 0010](retomada_continua_0010.md) — duas buscas até W, falha de preparo derivada, prepare não cancelável, modelo LFS fora do APK do CI
+- [Pausa e troca de modo na 0012](pausa_troca_modo_0012.md) — guarda Ready no executor, captura órfã no startFrom, micRetryRequest, prova via git archive

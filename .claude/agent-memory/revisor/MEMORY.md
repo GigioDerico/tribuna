@@ -6,3 +6,4 @@
 - [Equivalência por diferencial precisa de estrutura](feedback_equivalencia_por_diferencial.md) — 0004 r2: 0/5000 aleatório não provou; roteiro repetido e índice [-1] derrubaram uma equivalência
 - [IDs de OPR colidem entre branches](feedback_opr_ids_entre_branches.md) — 0005 r2: worktree e principal usaram OPR-043..045 para coisas diferentes; olhe os dois registros
 - [Scripts do QA: cadeia até o veredito](feedback_scripts_qa_cadeia_ate_veredito.md) — 0005 scripts: medir.sh sem teste; quebra só aparece no veredito.py; conferir origem de artefato reaproveitado
+- [Q2: guarda redundante e árvore suja](feedback_q2_guardas_redundantes_e_arvore_suja.md) — 0012: quebre em par antes de chamar de lacuna; restaure por conteúdo, nunca git checkout

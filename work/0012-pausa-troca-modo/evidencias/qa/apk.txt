@@ -1,0 +1,37 @@
+== aapt permissions
+package: io.github.gigioderico.tribuna.debug
+uses-permission: name='android.permission.RECORD_AUDIO'
+package: name='io.github.gigioderico.tribuna.debug' versionCode='1' versionName='0.1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'26'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.RECORD_AUDIO'
+== final.mdl
+   176520  1981-01-01 01:01   lib/arm64-v8a/libjnidispatch.so
+ 10042800  1981-01-01 01:01   lib/arm64-v8a/libvosk.so
+   126496  1981-01-01 01:01   lib/armeabi-v7a/libjnidispatch.so
+  8985628  1981-01-01 01:01   lib/armeabi-v7a/libvosk.so
+   124380  1981-01-01 01:01   lib/x86/libjnidispatch.so
+ 10397552  1981-01-01 01:01   lib/x86/libvosk.so
+   126912  1981-01-01 01:01   lib/x86_64/libjnidispatch.so
+ 10335120  1981-01-01 01:01   lib/x86_64/libvosk.so
+ 13549849  1981-01-01 01:01   assets/model-pt/final.mdl
+== sha256
+fe900bf6e8ee7f5627c1306fb2b24845380e1c6f0df4b24000e217ea907888b8 *.tools/apks/tribuna-0.1.0-debug-0012-pausa-troca-modo.apk
+== sha256 final.mdl no APK
+caution: filename not matched:  assets/model-pt/am/final.mdl
+0
+caution: filename not matched:  assets/model-pt/am/final.mdl
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *-
+== apksigner
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 1c8233b2bb787cdce74b0ee6f3f3641931ddb15fdad424ea05d20a7931584709
+Signer #1 certificate SHA-1 digest: 7164a0b35a319ecabd57b26b1109f6953659542d
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 1c8233b2bb787cdce74b0ee6f3f3641931ddb15fdad424ea05d20a7931584709
+Signer #1 certificate SHA-1 digest: 7164a0b35a319ecabd57b26b1109f6953659542d
+tribuna-0.1.0-debug-0010-retomada-continua.apk
+tribuna-0.1.0-debug-0012-pausa-troca-modo.apk
+tribuna-0.1.0-debug-retomada-local.apk
+13549849
+3e10e43ec01cf8d968bcc24c626a2eae2bfa77863bee82f36a554854afa1f147 *-
+3e10e43ec01cf8d968bcc24c626a2eae2bfa77863bee82f36a554854afa1f147 *app/src/main/assets/model-pt/final.mdl

@@ -45,3 +45,11 @@ data class PrompterUiState(
  */
 val PrompterUiState.voicePrepareFailed: Boolean
     get() = phase is ReadingPhase.Idle && mode == ScrollMode.Voice && !micAvailable
+
+/**
+ * Verdadeiro quando, na pausa do modo Voz, o microfone não está disponível: o motor falhou ao preparar ou a
+ * captura não abriu. A tela mostra o aviso com "Tentar de novo" e "Usar só o modo Constante". Derivada de campos
+ * existentes, sem alterar a `data class` (spec 0012, AC12).
+ */
+val PrompterUiState.voiceUnavailableInPause: Boolean
+    get() = phase is ReadingPhase.Paused && mode == ScrollMode.Voice && !micAvailable

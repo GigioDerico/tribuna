@@ -42,6 +42,7 @@ class PrompterViewModel(
     private var timerJob: Job? = null
     private var appSettings = AppSettings()
     private var startRequest = 0
+    private var micRetryRequest = 0
     private var finishJob: Job? = null
 
     init {
@@ -120,6 +121,7 @@ class PrompterViewModel(
 
     private fun startFrom(tokenIndex: Int) {
         val request = ++startRequest
+        closeOrphanCapture()
         if (_uiState.value.mode == ScrollMode.Constant || speechEngine.state.value == EngineState.Ready) {
             dispatch(ReadingEvent.Start(tokenIndex))
         } else {
@@ -157,15 +159,59 @@ class PrompterViewModel(
 
     fun endReading() {
         startRequest++
+        micRetryRequest++
         dispatch(ReadingEvent.End)
     }
 
     fun changeMode(newMode: ScrollMode) {
-        dispatch(ReadingEvent.ModeChanged(newMode))
+        micRetryRequest++
+        dispatch(ReadingEvent.ModeChanged(newMode, _uiState.value.cursor))
+    }
+
+    /**
+     * "Tentar de novo" do aviso da pausa (spec 0012, AC13 e AC14; TRD §Troca de modo na pausa). Prepara o motor se
+     * preciso e abre só a captura: a sessão abre ao retomar. Encerrar, trocar de modo ou ir ao segundo plano durante
+     * o preparo desiste, e o microfone não abre depois.
+     */
+    fun retryVoiceInPause() {
+        val state = _uiState.value
+        if (state.phase != ReadingPhase.Paused || state.mode != ScrollMode.Voice) return
+        val request = ++micRetryRequest
+        // Não cancele: cancelar no meio de VoskEngine.prepare() deixa o motor em Preparing.
+        viewModelScope.launch {
+            val engineState = speechEngine.state.value
+            if (engineState == EngineState.Idle || engineState == EngineState.Failed) {
+                speechEngine.prepare()
+            }
+            if (speechEngine.state.value == EngineState.Preparing) {
+                speechEngine.state.first { it != EngineState.Preparing }
+            }
+            val now = _uiState.value
+            if (request == micRetryRequest && now.phase == ReadingPhase.Paused && now.mode == ScrollMode.Voice) {
+                executeSideEffects(listOf(SideEffect.StartCapture))
+            }
+        }
+    }
+
+    /**
+     * Fecha um microfone que ficou aberto fora da leitura (spec 0012, AC16). Em Idle ou Finished nada deveria estar
+     * aberto; se estiver, Iniciar fecha e segue pelo caminho normal a partir de `Ready`, com sessão nova.
+     */
+    private fun closeOrphanCapture() {
+        val phase = _uiState.value.phase
+        if (phase !is ReadingPhase.Idle && phase !is ReadingPhase.Finished) return
+        if (speechEngine.state.value == EngineState.Recognizing) {
+            speechEngine.endSession()
+            activeSessionId = null
+        }
+        if (speechEngine.state.value == EngineState.Capturing) {
+            speechEngine.stopCapture()
+        }
     }
 
     fun onActivityStop(isChangingConfigurations: Boolean) {
         if (!isChangingConfigurations) {
+            micRetryRequest++
             dispatch(ReadingEvent.BackgroundChanged(isBackground = true))
         }
     }
@@ -197,10 +243,13 @@ class PrompterViewModel(
         for (effect in effects) {
             when (effect) {
                 is SideEffect.StartCapture -> {
-                    speechEngine.startCapture()
-                    val ok = speechEngine.state.value == EngineState.Capturing
-                    _uiState.update { it.copy(micAvailable = ok) }
-                    if (!ok) {
+                    // Só abre com o motor pronto: fora de Ready, startCapture lança (spec 0012, D3). Em Failed,
+                    // micAvailable já é falso pelo coletor de estado; em Preparing, a sessão abre ao retomar.
+                    if (speechEngine.state.value == EngineState.Ready) {
+                        speechEngine.startCapture()
+                        _uiState.update { it.copy(micAvailable = speechEngine.state.value == EngineState.Capturing) }
+                    }
+                    if (speechEngine.state.value != EngineState.Capturing) {
                         _uiState.update { it.copy(phase = ReadingPhase.Paused) }
                         return
                     }

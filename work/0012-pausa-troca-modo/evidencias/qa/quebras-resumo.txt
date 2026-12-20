@@ -1,0 +1,26 @@
+Q1 rc=1 testes=85 falhas=5
+    PrompterPausaTrocaModoTest.sondaDoRevisor_constanteNaPausaEEncerrar_naoDeixaOMicrofoneAberto
+    PrompterPausaTrocaModoTest.microfone_vozPausaConstanteRetomarPausarEncerrar
+    PrompterPausaTrocaModoTest.microfone_vozPausaConstanteVozRetomarEncerrar
+    PrompterPausaTrocaModoTest.microfone_constantePausaVozConstanteEncerrar
+    ReadingStateMachineTest.modeChanged_voiceToConstantInPaused_stopsCaptureWithoutOpeningAnything
+Q2 rc=1 testes=85 falhas=1
+    ReadingStateMachineTest.end_closesSessionAndCaptureInBothModes
+Q3 rc=1 testes=85 falhas=1
+    ReadingStateMachineTest.modeChanged_constantToVoiceInPaused_repositionsBeforeOpeningTheMicrophone
+Q4 rc=1 testes=85 falhas=9
+    PrompterPausaTrocaModoTest.tentarDeNovoNaPausa_segundoPlanoDuranteOPreparo_naoAbreOMicrofone
+    PrompterPausaTrocaModoTest.tentarDeNovoNaPausa_motorRecuperado_abreACapturaSemSessao
+    PrompterPausaTrocaModoTest.tentarDeNovoNaPausa_encerrarDuranteOPreparo_naoAbreOMicrofone
+    PrompterPausaTrocaModoTest.constanteParaVoz_comMotorPreparando_abreSoAoRetomar
+    PrompterPausaTrocaModoTest.tentarDeNovoNaPausa_trocarParaConstanteDuranteOPreparo_naoAbreOMicrofone
+    PrompterPausaTrocaModoTest.tentarDeNovoDuasVezes_preparaUmaVezEAbreOMicrofone
+    PrompterPausaTrocaModoTest.constanteParaVoz_comMotorFalho_naoAbreOMicrofoneEAvisa
+    PrompterPausaTrocaModoTest.usarSoConstanteNaPausa_fechaOMicrofoneETiraOAviso
+    PrompterPausaTrocaModoTest.tentarDeNovoNaPausa_novaFalha_mantemOAviso
+Q5 rc=1 testes=85 falhas=2
+    PrompterPausaTrocaModoTest.trocarDeModoNoEditor_naoTocaOMicrofone
+    ReadingStateMachineTest.modeChanged_inIdle_changesTheModeWithoutTouchingTheMicrophone
+Q6 rc=1 testes=85 falhas=2
+    PrompterInicioEFimTest.reiniciarNoFim_parciaisAtrasadosDaSessaoAntigaNaoMovemOCursor
+    PrompterPausaTrocaModoTest.voltaParaVoz_falaDaSessaoAntigaNaoMoveOCursor

@@ -1,3 +1,3 @@
 - [Ambiente Etapa 0](ambiente_etapa0.md) — QA sem aparelho, comandos, armadilhas, quebras Q2 já usadas na 0001
 - [S23 lições](aparelho_s23_licoes.md) — cabo cai, DND lento, pasta exportacoes, rotação fecha painel, estado pendente da 0005
-- [QA 0010 Windows](qa_windows_0010.md) — cópia em scratchpad, script de quebras, APK com certificado diferente
+- [QA 0010/0012 Windows](qa_windows_0010.md) — quebras na árvore principal por script, APK debug mesma assinatura, sem aparelho

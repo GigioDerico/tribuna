@@ -1,0 +1,3 @@
+b43b815261c6793f690d0f760f4d4629666c4198 *app/src/main/kotlin/io/github/gigioderico/tribuna/viewmodel/PrompterUiState.kt
+bfa1f1f38b31750a25e26aa14e9b4ae258a4d208 *app/src/main/kotlin/io/github/gigioderico/tribuna/viewmodel/PrompterViewModel.kt
+f80d9011a4ca2bece9956dc27f1d55ef7beb522d *app/src/main/kotlin/io/github/gigioderico/tribuna/viewmodel/ReadingStateMachine.kt

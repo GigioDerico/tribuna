@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,11 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.gigioderico.tribuna.R
 import io.github.gigioderico.tribuna.data.AppTheme
 import io.github.gigioderico.tribuna.data.ScrollMode
 import java.util.Locale
@@ -32,15 +36,20 @@ import java.util.Locale
 /**
  * Painel sobreposto exibido durante a fase de pausa (PRD R6; TRD §PrompterScreen).
  * Permite retomar a leitura, alternar modo, reiniciar do início ou encerrar.
+ * Com [voiceUnavailable] (modo Voz sem microfone), mostra o aviso e troca "Continuar" e a troca de modo por
+ * "Tentar de novo" e "Usar só o modo Constante" (spec 0012, AC17). O aviso não diz a causa.
  */
 @Composable
 fun PauseOverlay(
     mode: ScrollMode,
     theme: AppTheme,
+    voiceUnavailable: Boolean,
     onResume: () -> Unit,
     onRestart: () -> Unit,
     onFinish: () -> Unit,
     onToggleMode: () -> Unit,
+    onRetryVoice: () -> Unit,
+    onUseConstantMode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -84,51 +93,105 @@ fun PauseOverlay(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Botão Principal: Continuar
-            Button(
-                onClick = onResume,
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = theme.highlightColor,
-                        contentColor = theme.backgroundColor,
-                    ),
-                shape = RoundedCornerShape(12.dp),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-            ) {
+            if (voiceUnavailable) {
+                Spacer(modifier = Modifier.height(12.dp))
+
                 Text(
-                    text = "Continuar Leitura",
+                    text = stringResource(R.string.pause_voice_unavailable),
+                    color = theme.textColor,
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
                 )
-            }
 
-            Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-            // Alternar Modo
-            OutlinedButton(
-                onClick = onToggleMode,
-                colors =
-                    ButtonDefaults.outlinedButtonColors(
-                        contentColor = theme.textColor,
-                    ),
-                shape = RoundedCornerShape(12.dp),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(44.dp),
-            ) {
-                Text(
-                    text = if (mode == ScrollMode.Voice) "Mudar para Modo Constante" else "Mudar para Modo Voz",
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Button(
+                    onClick = onRetryVoice,
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = theme.highlightColor,
+                            contentColor = theme.backgroundColor,
+                        ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.voice_prepare_retry),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedButton(
+                    onClick = onUseConstantMode,
+                    colors =
+                        ButtonDefaults.outlinedButtonColors(
+                            contentColor = theme.textColor,
+                        ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.voice_prepare_use_constant),
+                        fontSize = 13.sp,
+                    )
+                }
+            } else {
+                // Botão Principal: Continuar
+                Button(
+                    onClick = onResume,
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = theme.highlightColor,
+                            contentColor = theme.backgroundColor,
+                        ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                ) {
+                    Text(
+                        text = "Continuar Leitura",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Alternar Modo
+                OutlinedButton(
+                    onClick = onToggleMode,
+                    colors =
+                        ButtonDefaults.outlinedButtonColors(
+                            contentColor = theme.textColor,
+                        ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(44.dp),
+                ) {
+                    Text(
+                        text = if (mode == ScrollMode.Voice) "Mudar para Modo Constante" else "Mudar para Modo Voz",
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(10.dp))

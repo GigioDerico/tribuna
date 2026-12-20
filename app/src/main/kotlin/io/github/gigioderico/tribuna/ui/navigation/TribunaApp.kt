@@ -97,6 +97,8 @@ fun TribunaApp(
                 onRestart = { viewModel.restartReading() },
                 onRetryVoice = { viewModel.startReading() },
                 onUseConstantMode = { viewModel.startInConstantMode() },
+                onRetryVoiceInPause = { viewModel.retryVoiceInPause() },
+                onUseConstantModeInPause = { viewModel.changeMode(ScrollMode.Constant) },
                 onFinish = {
                     viewModel.endReading()
                     currentScreen = Screen.Editor

@@ -19,8 +19,10 @@ sealed interface ReadingEvent {
 
     data object Finish : ReadingEvent
 
+    /** [cursor] é a posição atual: a volta para Voz na pausa reposiciona nela (TRD §Troca de modo na pausa). */
     data class ModeChanged(
         val newMode: ScrollMode,
+        val cursor: Int,
     ) : ReadingEvent
 
     data class BackgroundChanged(
@@ -158,20 +160,36 @@ object ReadingStateMachine {
             }
 
             is ReadingEvent.End -> {
-                val effects =
-                    if (currentMode == ScrollMode.Voice) {
-                        listOf(SideEffect.EndSession, SideEffect.StopCapture)
-                    } else {
-                        emptyList()
-                    }
-                TransitionResult(ReadingPhase.Idle, currentMode, effects)
+                // TRD §Encerrar: endSession; stopCapture nos dois modos. O ViewModel ignora o que não estiver aberto.
+                TransitionResult(ReadingPhase.Idle, currentMode, listOf(SideEffect.EndSession, SideEffect.StopCapture))
             }
 
             is ReadingEvent.ModeChanged -> {
-                if (currentPhase is ReadingPhase.Paused || currentPhase is ReadingPhase.Idle) {
-                    TransitionResult(currentPhase, event.newMode, emptyList())
-                } else {
-                    TransitionResult(currentPhase, currentMode, emptyList())
+                when {
+                    event.newMode == currentMode -> {
+                        TransitionResult(currentPhase, currentMode, emptyList())
+                    }
+
+                    currentPhase is ReadingPhase.Idle -> {
+                        // No Editor só o modo muda: o microfone abre ao iniciar.
+                        TransitionResult(currentPhase, event.newMode, emptyList())
+                    }
+
+                    currentPhase is ReadingPhase.Paused -> {
+                        // TRD §Troca de modo na pausa. A posição vem antes do microfone: se a captura falhar,
+                        // o executor interrompe a lista e o reposition já aconteceu.
+                        val effects =
+                            if (event.newMode == ScrollMode.Constant) {
+                                listOf(SideEffect.StopCapture)
+                            } else {
+                                listOf(SideEffect.ResetPosition(event.cursor), SideEffect.StartCapture)
+                            }
+                        TransitionResult(ReadingPhase.Paused, event.newMode, effects)
+                    }
+
+                    else -> {
+                        TransitionResult(currentPhase, currentMode, emptyList())
+                    }
                 }
             }
 

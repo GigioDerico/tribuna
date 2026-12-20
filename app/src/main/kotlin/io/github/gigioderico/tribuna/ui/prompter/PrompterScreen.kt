@@ -54,6 +54,7 @@ import io.github.gigioderico.tribuna.viewmodel.PrompterUiState
 import io.github.gigioderico.tribuna.viewmodel.ReadingPhase
 import io.github.gigioderico.tribuna.viewmodel.TimeWarning
 import io.github.gigioderico.tribuna.viewmodel.voicePrepareFailed
+import io.github.gigioderico.tribuna.viewmodel.voiceUnavailableInPause
 import kotlinx.coroutines.isActive
 import java.util.Locale
 import kotlin.math.max
@@ -71,6 +72,8 @@ fun PrompterScreen(
     onFinish: () -> Unit,
     onRetryVoice: () -> Unit,
     onUseConstantMode: () -> Unit,
+    onRetryVoiceInPause: () -> Unit,
+    onUseConstantModeInPause: () -> Unit,
     onWordClick: (Int) -> Unit,
     onToggleMode: () -> Unit,
     modifier: Modifier = Modifier,
@@ -354,10 +357,13 @@ fun PrompterScreen(
             PauseOverlay(
                 mode = uiState.mode,
                 theme = settings.theme,
+                voiceUnavailable = uiState.voiceUnavailableInPause,
                 onResume = onResume,
                 onRestart = onRestart,
                 onFinish = onFinish,
                 onToggleMode = onToggleMode,
+                onRetryVoice = onRetryVoiceInPause,
+                onUseConstantMode = onUseConstantModeInPause,
             )
         }
 

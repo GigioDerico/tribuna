@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="voice_prepare_failed">Não foi possível preparar o reconhecimento de voz.</string>
+    <string name="pause_voice_unavailable">O reconhecimento de voz não está disponível agora.</string>
     <string name="voice_prepare_retry">Tentar de novo</string>
     <string name="voice_prepare_use_constant">Usar só o modo Constante</string>
 </resources>

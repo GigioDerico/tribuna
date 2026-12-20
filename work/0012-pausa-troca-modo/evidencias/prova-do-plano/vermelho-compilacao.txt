@@ -1,0 +1,22 @@
+e: PrompterPausaTrocaModoTest.kt:134:37 Unresolved reference 'voiceUnavailableInPause' on receiver of type 'PrompterUiState'.
+e: PrompterPausaTrocaModoTest.kt:318:24 Unresolved reference 'voiceUnavailableInPause'.
+e: PrompterPausaTrocaModoTest.kt:323:37 Unresolved reference 'voiceUnavailableInPause' on receiver of type 'PrompterUiState'.
+e: PrompterPausaTrocaModoTest.kt:368:50 Unresolved reference 'voiceUnavailableInPause' on receiver of type 'PrompterUiState'.
+e: PrompterPausaTrocaModoTest.kt:380:12 Unresolved reference 'retryVoiceInPause' on receiver of type 'PrompterViewModel'.
+e: PrompterPausaTrocaModoTest.kt:384:38 Unresolved reference 'voiceUnavailableInPause' on receiver of type 'PrompterUiState'.
+e: PrompterPausaTrocaModoTest.kt:398:12 Unresolved reference 'retryVoiceInPause' on receiver of type 'PrompterViewModel'.
+e: PrompterPausaTrocaModoTest.kt:401:37 Unresolved reference 'voiceUnavailableInPause' on receiver of type 'PrompterUiState'.
+e: PrompterPausaTrocaModoTest.kt:411:37 Unresolved reference 'voiceUnavailableInPause' on receiver of type 'PrompterUiState'.
+e: PrompterPausaTrocaModoTest.kt:415:12 Unresolved reference 'retryVoiceInPause' on receiver of type 'PrompterViewModel'.
+e: PrompterPausaTrocaModoTest.kt:418:38 Unresolved reference 'voiceUnavailableInPause' on receiver of type 'PrompterUiState'.
+e: PrompterPausaTrocaModoTest.kt:431:12 Unresolved reference 'retryVoiceInPause' on receiver of type 'PrompterViewModel'.
+e: PrompterPausaTrocaModoTest.kt:467:12 Unresolved reference 'retryVoiceInPause' on receiver of type 'PrompterViewModel'.
+e: PrompterPausaTrocaModoTest.kt:472:38 Unresolved reference 'voiceUnavailableInPause' on receiver of type 'PrompterUiState'.
+e: PrompterPausaTrocaModoTest.kt:486:25 Unresolved reference 'voiceUnavailableInPause'.
+e: ReadingStateMachineTest.kt:103:113 No parameter with name 'cursor' found.
+e: ReadingStateMachineTest.kt:114:113 No parameter with name 'cursor' found.
+e: ReadingStateMachineTest.kt:125:80 No parameter with name 'cursor' found.
+e: ReadingStateMachineTest.kt:135:112 No parameter with name 'cursor' found.
+e: ReadingStateMachineTest.kt:140:115 No parameter with name 'cursor' found.
+e: ReadingStateMachineTest.kt:150:97 No parameter with name 'cursor' found.
+BUILD FAILED in 2s
