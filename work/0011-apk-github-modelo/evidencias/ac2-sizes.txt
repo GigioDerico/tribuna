@@ -1,0 +1,15 @@
+16007119 ...~.ngram.s model-pt/Gr.fst
+15510922 ...~.olabel_ model-pt/HCLr.fst
+29 Portuguese m model-pt/README
+54 11381.11382. model-pt/disambig_tid.int
+13549849 B<Transition model-pt/final.mdl
+168048 B<DiagGMM> < model-pt/ivector/final.dubm
+8288887 B<IvectorExt model-pt/ivector/final.ie
+22575 BFM .(..I... model-pt/ivector/final.mat
+547  [.  5.62186 model-pt/ivector/global_cmvn.stats
+95 # configurat model-pt/ivector/online_cmvn.conf
+35 --left-conte model-pt/ivector/splice.conf
+153 --sample-fre model-pt/mfcc.conf
+1923 <eps> 0.SIL  model-pt/phones.txt
+96 vosk-model-s model-pt/uuid
+2481 1 nonword.2  model-pt/word_boundary.int

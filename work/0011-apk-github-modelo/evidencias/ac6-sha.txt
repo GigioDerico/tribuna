@@ -1,0 +1,15 @@
+ok 16007119 model-pt/Gr.fst
+ok 15510922 model-pt/HCLr.fst
+ok 29 model-pt/README
+ok 54 model-pt/disambig_tid.int
+ok 13549849 model-pt/final.mdl
+ok 168048 model-pt/ivector/final.dubm
+ok 8288887 model-pt/ivector/final.ie
+ok 22575 model-pt/ivector/final.mat
+ok 547 model-pt/ivector/global_cmvn.stats
+ok 95 model-pt/ivector/online_cmvn.conf
+ok 35 model-pt/ivector/splice.conf
+ok 153 model-pt/mfcc.conf
+ok 1923 model-pt/phones.txt
+ok 96 model-pt/uuid
+ok 2481 model-pt/word_boundary.int

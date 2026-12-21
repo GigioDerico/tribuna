@@ -395,6 +395,7 @@ O Revisor só aprova uma entrega com todas as suítes abaixo verdes; o reconcili
 - Android Lint sem erros; ktlint ou detekt para estilo.
 - Verificação do manifesto mesclado (sem INTERNET) como tarefa do build.
 - Verificação de alinhamento de 16 KB das bibliotecas nativas (libvosk.so, libjnidispatch.so) em todas as ABIs, no build de release: alinhamento dos segmentos ELF e do pacote (`zipalign -c -P 16`). Falha bloqueia a entrega.
+- Verificação do modelo de voz no APK (`verify<Variante>ModelAssets`, ligada ao `assemble<Variante>`): cada arquivo de `assets/model-pt/` com o tamanho e o SHA-256 de `app/model-assets.tsv`, nenhum ponteiro do Git LFS e nenhum arquivo fora da referência. Falha bloqueia a entrega.
 
 **Distribuição**
 

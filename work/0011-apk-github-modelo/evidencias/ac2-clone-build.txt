@@ -1,0 +1,176 @@
+> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:pluginDescriptors
+> Task :build-logic:processResources
+> Task :build-logic:compileKotlin
+> Task :build-logic:compileJava NO-SOURCE
+> Task :build-logic:classes
+> Task :build-logic:jar
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:pluginUnderTestMetadata
+> Task :build-logic:processTestResources NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestFixturesResources NO-SOURCE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources
+> Task :app:parseDebugLocalResources
+> Task :build-logic:compileTestKotlin
+> Task :build-logic:compileTestJava NO-SOURCE
+> Task :build-logic:testClasses UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:generateDebugRFile
+> Task :core:processTestResources
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :core:writeJvmLintModelMetadata
+> Task :app:extractProguardFiles
+> Task :app:mergeDebugResources
+
+> Task :app:verifyDebugMergedManifest
+verifyDebugMergedManifest: OK C:\Users\giorg\AppData\Local\Temp\claude\s\978868565075\scratchpad\clone-0011-1797849775\app\build\intermediates\merged_manifest\debug\processDebugMainManifest\AndroidManifest.xml -> android.permission.RECORD_AUDIO
+
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:extractDeepLinksRelease
+> Task :app:loadKtlintReporters
+> Task :core:loadKtlintReporters
+> Task :app:processReleaseMainManifest
+> Task :app:runKtlintCheckOverAndroidTestDebugSourceSet NO-SOURCE
+> Task :app:ktlintAndroidTestDebugSourceSetCheck SKIPPED
+> Task :app:runKtlintCheckOverAndroidTestReleaseSourceSet NO-SOURCE
+> Task :app:ktlintAndroidTestReleaseSourceSetCheck SKIPPED
+> Task :app:runKtlintCheckOverAndroidTestSourceSet NO-SOURCE
+> Task :app:ktlintAndroidTestSourceSetCheck SKIPPED
+> Task :app:runKtlintCheckOverDebugSourceSet NO-SOURCE
+> Task :app:ktlintDebugSourceSetCheck SKIPPED
+> Task :app:runKtlintCheckOverReleaseSourceSet NO-SOURCE
+> Task :app:ktlintReleaseSourceSetCheck SKIPPED
+> Task :app:runKtlintCheckOverTestDebugSourceSet NO-SOURCE
+> Task :app:ktlintTestDebugSourceSetCheck SKIPPED
+> Task :app:runKtlintCheckOverTestFixturesDebugSourceSet NO-SOURCE
+> Task :app:ktlintTestFixturesDebugSourceSetCheck SKIPPED
+> Task :app:runKtlintCheckOverTestFixturesReleaseSourceSet NO-SOURCE
+> Task :app:ktlintTestFixturesReleaseSourceSetCheck SKIPPED
+> Task :app:runKtlintCheckOverTestFixturesSourceSet NO-SOURCE
+> Task :app:ktlintTestFixturesSourceSetCheck SKIPPED
+> Task :app:runKtlintCheckOverTestReleaseSourceSet NO-SOURCE
+> Task :app:ktlintTestReleaseSourceSetCheck SKIPPED
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :build-logic:test
+> Task :testDebugUnitTest
+> Task :core:runKtlintCheckOverKotlinScripts
+> Task :core:ktlintKotlinScriptCheck
+
+> Task :app:verifyReleaseMergedManifest
+verifyReleaseMergedManifest: OK C:\Users\giorg\AppData\Local\Temp\claude\s\978868565075\scratchpad\clone-0011-1797849775\app\build\intermediates\merged_manifest\release\processReleaseMainManifest\AndroidManifest.xml -> android.permission.RECORD_AUDIO
+
+> Task :app:verifyMergedManifest
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:runKtlintCheckOverKotlinScripts
+> Task :app:mergeDebugAssets
+> Task :app:ktlintKotlinScriptCheck
+> Task :core:runKtlintCheckOverMainSourceSet
+> Task :core:runKtlintCheckOverTestFixturesSourceSet
+> Task :app:runKtlintCheckOverTestSourceSet
+> Task :app:compressDebugAssets
+> Task :app:runKtlintCheckOverMainSourceSet
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:ktlintTestSourceSetCheck
+> Task :app:ktlintMainSourceSetCheck
+> Task :app:ktlintCheck
+> Task :core:ktlintTestFixturesSourceSetCheck
+> Task :core:ktlintMainSourceSetCheck
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
+> Task :app:validateSigningDebug
+> Task :app:checkDebugDuplicateClasses
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :core:runKtlintCheckOverTestSourceSet
+> Task :core:ktlintTestSourceSetCheck
+> Task :core:ktlintCheck
+> Task :app:mergeExtDexDebug
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:generateJvmMainLintModel
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libjnidispatch.so, libvosk.so. Run with --info option to learn more.
+
+> Task :app:mergeLibDexDebug
+> Task :core:compileTestFixturesKotlin
+> Task :core:compileTestFixturesJava NO-SOURCE
+> Task :core:testFixturesClasses UP-TO-DATE
+> Task :core:testFixturesJar
+> Task :core:generateJvmTestLintModel
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+
+> Task :app:compileDebugKotlin
+w: file:///C:/Users/giorg/AppData/Local/Temp/claude/s/978868565075/scratchpad/clone-0011-1797849775/app/src/main/kotlin/io/github/gigioderico/tribuna/ui/editor/EditorScreen.kt:72:28 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+
+> Task :core:lintAnalyzeJvmMain
+> Task :core:lintAnalyzeJvmTest
+> Task :core:test
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :core:testDebugUnitTest
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:generateDebugLintReportModel
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugUnitTestLintModel
+
+> Task :core:lintReportJvm
+Wrote HTML report to file:///C:/Users/giorg/AppData/Local/Temp/claude/s/978868565075/scratchpad/clone-0011-1797849775/core/build/reports/lint-results.html
+Wrote SARIF report to file:///C:/Users/giorg/AppData/Local/Temp/claude/s/978868565075/scratchpad/clone-0011-1797849775/core/build/reports/lint-results.sarif
+
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:dexBuilderDebug
+> Task :core:lintJvm
+> Task :core:lint
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:compileDebugUnitTestKotlin
+
+> Task :app:verifyDebugModelAssets
+verifyDebugModelAssets: app-debug.apk OK, 15 arquivos de assets/model-pt conferidos (tamanho e sha256)
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+> Task :app:assembleDebug
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :app:lintAnalyzeDebug
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///C:/Users/giorg/AppData/Local/Temp/claude/s/978868565075/scratchpad/clone-0011-1797849775/app/build/reports/lint-results-debug.html
+Wrote SARIF report to file:///C:/Users/giorg/AppData/Local/Temp/claude/s/978868565075/scratchpad/clone-0011-1797849775/app/build/reports/lint-results-debug.sarif
+
+> Task :app:lintDebug
+> Task :app:lint
+
+[Incubating] Problems report is available at: file:///C:/Users/giorg/AppData/Local/Temp/claude/s/978868565075/scratchpad/clone-0011-1797849775/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 24s
+95 actionable tasks: 95 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0

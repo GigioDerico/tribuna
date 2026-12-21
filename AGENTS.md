@@ -73,6 +73,7 @@ Pacotes do app (`app/src/main/java/.../tribuna/`): `ui.onboarding`, `ui.editor`,
 ./gradlew lint ktlintCheck              # lint e estilo
 ./gradlew verifyMergedManifest          # falha se o manifesto final tiver permissão além de RECORD_AUDIO
 ./gradlew verify16kAlignment            # alinhamento de 16 KB de libvosk.so e libjnidispatch.so no release
+./gradlew :app:verifyDebugModelAssets   # modelo Vosk completo no APK
 ```
 
 ## Como trabalhar
